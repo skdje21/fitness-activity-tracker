@@ -2,8 +2,10 @@ const path = require('path');
 const express = require('express');
 
 const webRouter = require('./routes/web');
+const apiRouter = require('./api');
 const logger = require('./middleware/logger');
 const fakeAuth = require('./middleware/fakeAuth');
+const cors = require('./middleware/cors');
 const { sequelize, PzActivity } = require('./models/pzActivity');
 
 const app = express();
@@ -19,10 +21,12 @@ app.use(express.json());                         // JSON-тело (для API)
 app.use(express.urlencoded({ extended: true })); // данные HTML-форм
 
 // --- Кастомные middleware ---
+app.use(cors);      // CORS-заголовки (нужны для REST API)
 app.use(logger);    // логирование метода, URL и времени
 app.use(fakeAuth);  // имитация авторизации (?auth=1)
 
-app.use('/', webRouter);                  // HTML-страницы (EJS)
+app.use('/api/v1', apiRouter);            // REST API (ПЗ2)
+app.use('/', webRouter);                  // HTML-страницы (EJS, ПЗ1)
 
 // --- Middleware обработки 404 ---
 app.use((req, res) => {
@@ -55,6 +59,9 @@ async function start() {
             ]);
             console.log('Таблица PzActivities наполнена тестовыми записями');
         }
+
+        // Наполнение таблиц REST API (ПЗ2) начальными данными
+        await require('./api/store').seed();
     } catch (err) {
         console.warn('БД недоступна при старте:', err.message);
     }
