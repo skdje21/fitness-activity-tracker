@@ -1,6 +1,36 @@
-// Логирующее middleware: метод, URL, время запроса и длительность обработки.
-// Пишет лог и в консоль, и в таблицу RequestLogs базы данных.
 const { RequestLog } = require('../models/requestLog');
+
+
+function isTableMissing(err) {
+    return (
+        err?.original?.code === '42P01' ||
+        /does not exist|не существует/i.test(err?.message || '')
+    );
+}
+
+async function writeLog(entry) {
+    try {
+        await RequestLog.create(entry);
+    } catch (err) {
+        if (isTableMissing(err)) {
+            console.error(
+                `[ЖУРНАЛ] Отказ записи лога: таблица RequestLogs недоступна (удалена/переименована). ${err.message}`
+            );
+        } else {
+            console.error('[ЖУРНАЛ] Не удалось записать лог в БД:', err.message);
+        }
+
+        // --- РАНЕЕ здесь было молчаливое авто-восстановление таблицы ---
+        //  журнал не чинится сам, а операция записи получает отказ.
+        // try {
+        //     await RequestLog.sync(); // пересоздавало таблицу RequestLogs
+        //     console.warn(`[${new Date().toLocaleString('ru-RU')}] Таблица RequestLogs отсутствовала — создана заново`);
+        //     await RequestLog.create(entry);
+        // } catch (err2) {
+        //     console.error('Не удалось восстановить таблицу логов:', err2.message);
+        // }
+    }
+}
 
 function logger(req, res, next) {
     const start = Date.now();
@@ -8,19 +38,19 @@ function logger(req, res, next) {
 
     console.log(`[${time}] --> ${req.method} ${req.originalUrl}`);
 
-    // Событие 'finish' срабатывает, когда ответ полностью отправлен клиенту
+
     res.on('finish', () => {
         const duration = Date.now() - start;
         console.log(`[${time}] <-- ${req.method} ${req.originalUrl} ${res.statusCode} (${duration} мс)`);
 
-        // Запись лога в БД (не блокирует ответ; ошибку только логируем)
-        RequestLog.create({
+
+        if (req.skipFinishDbLog) return;
+
+        writeLog({
             method: req.method,
             url: req.originalUrl,
             statusCode: res.statusCode,
             durationMs: duration,
-        }).catch((err) => {
-            console.error('Не удалось записать лог в БД:', err.message);
         });
     });
 
@@ -28,3 +58,5 @@ function logger(req, res, next) {
 }
 
 module.exports = logger;
+module.exports.writeLog = writeLog;
+module.exports.isTableMissing = isTableMissing;
