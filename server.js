@@ -19,6 +19,15 @@ app.set('views', path.join(__dirname, 'views'));
 
 // --- Встроенные middleware (статика подключается до маршрутов) ---
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Дефолтные locals, чтобы страницы ошибок рендерились даже если ошибка
+// произошла до fakeAuth (например, при разборе битого тела запроса).
+app.use((req, res, next) => {
+    res.locals.user = { name: 'Гость', role: 'guest' };
+    res.locals.authQuery = '';
+    next();
+});
+
 app.use(express.json());                         // JSON-тело (для API)
 app.use(express.urlencoded({ extended: true })); // данные HTML-форм
 
@@ -42,13 +51,27 @@ app.use((req, res) => {
 app.use((err, req, res, next) => {
     console.error('[ERROR]', err.stack);
 
+    const isApi = req.originalUrl.startsWith('/api');
+    const badBody = err.type === 'entity.too.large' || err.type === 'entity.parse.failed' || err.status === 400;
+
     // Некорректное или слишком большое тело запроса (например, вставка
-    // огромной строки в поле) — это ошибка клиента, а не сбой сервера.
-    // Отдаём понятный статус 400 вместо пугающей 500.
-    if (err.type === 'entity.too.large' || err.type === 'entity.parse.failed' || err.status === 400) {
+    // огромной строки в поле или битый JSON) — это ошибка клиента, а не сбой сервера.
+    if (badBody) {
+        if (isApi) {
+            return res.status(400).json({
+                error: { code: 'BAD_REQUEST', message: 'Тело запроса слишком велико или имеет неверный формат (невалидный JSON).' }
+            });
+        }
         return res.status(400).render('500', {
             title: 'Некорректный запрос',
             message: 'Переданные данные слишком велики или имеют неверный формат.'
+        });
+    }
+
+    // Для API всегда отвечаем JSON, а не HTML-страницей
+    if (isApi) {
+        return res.status(500).json({
+            error: { code: 'INTERNAL_ERROR', message: err.message || 'Внутренняя ошибка сервера' }
         });
     }
 

@@ -1,7 +1,9 @@
 const express = require('express');
 const ctrl = require('../controllers/activitiesController');
+const paramId = require('../paramId');
 
 const router = express.Router();
+router.param('id', paramId);
 
 /**
  * @openapi

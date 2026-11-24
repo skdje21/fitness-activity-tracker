@@ -25,6 +25,35 @@ function apiErrorHandler(err, req, res, next) {
             },
         });
     }
+
+    // Ошибки уровня Sequelize/БД — это, как правило, ошибки клиента, а не сбой:
+    // переводим их в корректные коды состояния, а не в 500.
+    switch (err.name) {
+        case 'SequelizeUniqueConstraintError': {
+            const details = {};
+            (err.errors || []).forEach(e => { details[e.path] = 'значение уже используется'; });
+            return res.status(409).json({
+                error: { code: 'CONFLICT', message: 'Нарушено ограничение уникальности', details },
+            });
+        }
+        case 'SequelizeForeignKeyConstraintError':
+            return res.status(409).json({
+                error: { code: 'CONFLICT', message: 'Ссылка на несуществующий или используемый связанный ресурс' },
+            });
+        case 'SequelizeValidationError': {
+            const details = {};
+            (err.errors || []).forEach(e => { details[e.path] = e.message; });
+            return res.status(400).json({
+                error: { code: 'VALIDATION_ERROR', message: 'Ошибки валидации', details },
+            });
+        }
+        case 'SequelizeDatabaseError':
+            // неверный тип/формат данных (например, нечисловой id или переполнение)
+            return res.status(400).json({
+                error: { code: 'BAD_REQUEST', message: 'Некорректные данные запроса' },
+            });
+    }
+
     console.error('[API 500]', err.stack);
     res.status(500).json({
         error: { code: 'INTERNAL_ERROR', message: err.message || 'Внутренняя ошибка сервера' },

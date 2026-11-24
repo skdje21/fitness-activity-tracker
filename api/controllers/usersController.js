@@ -1,6 +1,6 @@
-const { users } = require('../store');
+const { users, activities, goals } = require('../store');
 const { validateUser } = require('../validators');
-const { badRequest, notFound } = require('../errors');
+const { badRequest, notFound, ApiError } = require('../errors');
 
 exports.list = async (req, res, next) => {
     try {
@@ -81,8 +81,28 @@ exports.update = async (req, res, next) => {
 
 exports.remove = async (req, res, next) => {
     try {
-        const ok = await users.remove(req.params.id);
-        if (!ok) return next(notFound('Пользователь'));
+        const id = Number(req.params.id);
+        const user = await users.find(id);
+        if (!user) return next(notFound('Пользователь'));
+
+        // Ссылочная целостность: нельзя «осиротить» активности/цели пользователя.
+        // По умолчанию удаление блокируется (409); ?cascade=true удаляет вместе со связанными.
+        const userActs  = (await activities.all()).filter(a => a.userId === id);
+        const userGoals = (await goals.all()).filter(g => g.userId === id);
+        const children = userActs.length + userGoals.length;
+        const cascade = req.query.cascade === 'true';
+
+        if (children > 0 && !cascade) {
+            return next(new ApiError(409, 'CONFLICT',
+                'Нельзя удалить пользователя: есть связанные записи. Добавьте ?cascade=true, чтобы удалить вместе со связанными.',
+                { activities: userActs.length, goals: userGoals.length }));
+        }
+        if (cascade) {
+            for (const a of userActs)  await activities.remove(a.id);
+            for (const g of userGoals) await goals.remove(g.id);
+        }
+
+        await users.remove(id);
         res.status(204).end();
     } catch (err) { next(err); }
 };

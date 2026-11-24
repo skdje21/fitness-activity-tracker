@@ -1,8 +1,13 @@
 const express = require('express');
 const ctrl = require('../controllers/usersController');
 const activitiesCtrl = require('../controllers/activitiesController');
+const paramId = require('../paramId');
 
 const router = express.Router();
+
+// Проверка числовых параметров маршрута
+router.param('id', paramId);
+router.param('userId', paramId);
 
 /**
  * @openapi

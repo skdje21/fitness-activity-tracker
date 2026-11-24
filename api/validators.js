@@ -9,8 +9,10 @@ const GOAL_PERIODS   = ['day', 'week', 'month'];
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
 const isEmail = (v) => typeof v === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v));
-const isPositiveInt = (v) => Number.isInteger(v) && v >= 0;
-const isPositiveNumber = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const PG_INT_MAX = 2147483647; // предел типа INTEGER в PostgreSQL
+const isPositiveInt = (v, max = PG_INT_MAX) => Number.isSafeInteger(v) && v >= 0 && v <= max;
+const isPositiveNumber = (v, max = 1e9) => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max;
+const isValidId = (v) => Number.isSafeInteger(v) && v > 0 && v <= PG_INT_MAX;
 
 // --- Users ---
 function validateUser(body, { partial = false } = {}) {
@@ -35,7 +37,7 @@ function validateActivity(body, { partial = false } = {}) {
 
     if (!partial || 'userId' in body) {
         const uid = Number(body.userId);
-        if (!Number.isInteger(uid) || uid <= 0) errors.userId = 'userId: целое положительное число';
+        if (!isValidId(uid)) errors.userId = 'userId: целое положительное число';
         else value.userId = uid;
     }
     if (!partial || 'date' in body) {
@@ -48,17 +50,17 @@ function validateActivity(body, { partial = false } = {}) {
     }
     if (!partial || 'steps' in body) {
         if (body.steps === undefined && partial) { /* skip */ }
-        else if (!isPositiveInt(body.steps)) errors.steps = 'steps: целое неотрицательное';
+        else if (!isPositiveInt(body.steps, 1000000)) errors.steps = 'steps: целое 0..1000000';
         else value.steps = body.steps;
     }
     if (!partial || 'calories' in body) {
         if (body.calories === undefined && partial) { /* skip */ }
-        else if (!isPositiveNumber(body.calories)) errors.calories = 'calories: число ≥ 0';
+        else if (!isPositiveNumber(body.calories, 100000)) errors.calories = 'calories: число 0..100000';
         else value.calories = body.calories;
     }
     if (!partial || 'durationMin' in body) {
         if (body.durationMin === undefined && partial) { /* skip */ }
-        else if (!isPositiveInt(body.durationMin)) errors.durationMin = 'durationMin: целое ≥ 0';
+        else if (!isPositiveInt(body.durationMin, 10000)) errors.durationMin = 'durationMin: целое 0..10000';
         else value.durationMin = body.durationMin;
     }
 
@@ -72,7 +74,7 @@ function validateGoal(body, { partial = false } = {}) {
 
     if (!partial || 'userId' in body) {
         const uid = Number(body.userId);
-        if (!Number.isInteger(uid) || uid <= 0) errors.userId = 'userId: целое положительное число';
+        if (!isValidId(uid)) errors.userId = 'userId: целое положительное число';
         else value.userId = uid;
     }
     if (!partial || 'metric' in body) {
@@ -80,7 +82,7 @@ function validateGoal(body, { partial = false } = {}) {
         else value.metric = body.metric;
     }
     if (!partial || 'target' in body) {
-        if (!isPositiveNumber(body.target) || body.target === 0) errors.target = 'target: число > 0';
+        if (!isPositiveNumber(body.target, 10000000) || body.target === 0) errors.target = 'target: число 0..10000000';
         else value.target = body.target;
     }
     if (!partial || 'period' in body) {
@@ -103,6 +105,6 @@ function validateGoal(body, { partial = false } = {}) {
 }
 
 module.exports = {
-    validateUser, validateActivity, validateGoal,
+    validateUser, validateActivity, validateGoal, isValidId,
     ACTIVITY_TYPES, GOAL_METRICS, GOAL_PERIODS,
 };
