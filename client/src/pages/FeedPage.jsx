@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import NotificationFeed from '../NotificationFeed';
 import { fetchLeaderboard } from '../api';
 import Icon from '../components/Icon';
+import { ACH_ICONS } from './DashboardPage';
 
 const PERIODS = [
     { key: 'week', label: 'Неделя' },
@@ -78,6 +79,11 @@ export default function FeedPage({ token }) {
                                     </span>
                                     <span className="lb-user">
                                         {row.name || maskEmail(row.email)}
+                                        {row.featuredAchievement && ACH_ICONS[row.featuredAchievement] && (
+                                            <span className="lb-badge" title="Избранное достижение">
+                                                <Icon name={ACH_ICONS[row.featuredAchievement]} size={15} />
+                                            </span>
+                                        )}
                                         {isMe && <span className="lb-you">вы</span>}
                                     </span>
                                     <div className="lb-stats">

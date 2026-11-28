@@ -2,13 +2,13 @@
 // Все маршруты под авторизацией (монтируются с authMiddleware в server.js).
 const express = require('express');
 const router = express.Router();
-const { Activity } = require('../models');
+const { Activity, User } = require('../models');
 const UserProfile = require('../models/UserProfile');
 const WeightEntry = require('../models/WeightEntry');
 const Achievement = require('../models/Achievement');
 const { recomputeStats, ymd } = require('../services/statsService');
 const { enrich: enrichAchievements } = require('../services/achievementCatalog');
-const { cacheGet, cacheSet } = require('../db/redis');
+const { cacheGet, cacheSet, cacheDel } = require('../db/redis');
 
 function pct(value, goal) {
     if (!goal || goal <= 0) return 0;
@@ -64,6 +64,8 @@ router.get('/summary', async (req, res, next) => {
         const earned = await Achievement.find({ userId: String(userId) });
         const achievements = await enrichAchievements(earned);
 
+        const u = await User.findByPk(userId, { attributes: ['featuredAchievement'] });
+
         res.json({
             data: {
                 totals: stats.totalStats,
@@ -78,8 +80,30 @@ router.get('/summary', async (req, res, next) => {
                 byType: stats.byType,
                 records: stats.records,
                 achievements,
+                featuredAchievement: u ? u.featuredAchievement : null,
             },
         });
+    } catch (err) {
+        next(err);
+    }
+});
+
+// PUT /dashboard/featured-achievement — отметить достижение избранным (значок в рейтинге).
+// code: строка — отметить; null/пусто — снять отметку.
+router.put('/featured-achievement', async (req, res, next) => {
+    try {
+        const userId = req.user.id;
+        const code = req.body.code ? String(req.body.code) : null;
+
+        // Отметить можно только полученное достижение
+        if (code) {
+            const owned = await Achievement.exists({ userId: String(userId), code });
+            if (!owned) return res.status(400).json({ error: 'Это достижение ещё не получено' });
+        }
+
+        await User.update({ featuredAchievement: code }, { where: { id: userId } });
+        await cacheDel('leaderboard:*'); // кэш рейтинга устарел — значок сменился
+        res.json({ data: { featuredAchievement: code } });
     } catch (err) {
         next(err);
     }
@@ -187,13 +211,13 @@ router.get('/leaderboard', async (req, res, next) => {
         }
 
         const rows = await sequelize.query(`
-            SELECT u.id, u.email, u.name,
+            SELECT u.id, u.email, u.name, u."featuredAchievement",
                    COALESCE(SUM(a.steps), 0)::int AS "totalSteps",
                    COALESCE(SUM(a.calories), 0)::int AS "totalCalories",
                    COUNT(DISTINCT DATE(a.date))::int AS "activeDays"
             FROM "Users" u
             LEFT JOIN "Activities" a ON a."userId" = u.id ${whereClause}
-            GROUP BY u.id, u.email, u.name
+            GROUP BY u.id, u.email, u.name, u."featuredAchievement"
             HAVING COALESCE(SUM(a.steps), 0) > 0
             ORDER BY "totalSteps" DESC
             LIMIT 20

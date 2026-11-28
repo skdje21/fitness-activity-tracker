@@ -61,6 +61,9 @@ export const updateProfile = (data) => api.put('/dashboard/profile', data);
 
 export const addWeight = (entry) => api.post('/dashboard/weight', entry);
 
+// Отметить достижение избранным (значок в рейтинге); code=null снимает отметку
+export const setFeaturedAchievement = (code) => api.put('/dashboard/featured-achievement', { code });
+
 // ---------- Аутентификация ----------
 export const register = (email, password, name) => api.post('/auth/register', { email, password, name });
 

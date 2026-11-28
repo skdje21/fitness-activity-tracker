@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { fetchMe, fetchGoals, updateGoals, fetchProfile, updateProfile, addWeight, fetchSummary } from '../api';
+import { fetchMe, fetchGoals, updateGoals, fetchProfile, updateProfile, addWeight, fetchSummary, setFeaturedAchievement } from '../api';
 import Icon from '../components/Icon';
 import { ACH_ICONS } from './DashboardPage';
 
@@ -15,6 +15,7 @@ export default function ProfilePage({ onLogout }) {
     const [weightHistory, setWeightHistory] = useState([]);
     const [newWeight, setNewWeight] = useState('');
     const [achievements, setAchievements] = useState([]);
+    const [featured, setFeatured] = useState(null);
     const [loading, setLoading] = useState(true);
     const [notice, setNotice] = useState(null);
 
@@ -51,6 +52,7 @@ export default function ProfilePage({ onLogout }) {
         if (s.status === 'fulfilled') {
             const sd = s.value.data.data || s.value.data;
             setAchievements(sd.achievements || []);
+            setFeatured(sd.featuredAchievement || null);
         }
 
         setLoading(false);
@@ -98,6 +100,19 @@ export default function ProfilePage({ onLogout }) {
             setNotice({ msg: 'Вес добавлен', ok: true });
             loadAll();
         } catch { setNotice({ msg: 'Ошибка добавления веса', ok: false }); }
+    }
+
+    async function toggleFeatured(code) {
+        const next = featured === code ? null : code;
+        const prev = featured;
+        setFeatured(next); // оптимистичное обновление
+        try {
+            await setFeaturedAchievement(next);
+            setNotice({ msg: next ? 'Значок закреплён в рейтинге' : 'Значок снят', ok: true });
+        } catch {
+            setFeatured(prev); // откат при ошибке
+            setNotice({ msg: 'Не удалось изменить значок', ok: false });
+        }
     }
 
     if (loading) {
@@ -222,15 +237,30 @@ export default function ProfilePage({ onLogout }) {
                 {achievements.length === 0 ? (
                     <p className="subtitle">Пока нет — добавляйте активности, чтобы получить бейджи!</p>
                 ) : (
-                    <div className="ach-grid">
-                        {achievements.map((a) => (
-                            <div className="ach-card" key={a.code || a._id}>
-                                <span className="ach-card-icon"><Icon name={ACH_ICONS[a.code] || 'trophy'} size={26} /></span>
-                                <span className="ach-card-title">{a.title}</span>
-                                <span className="ach-card-date">{new Date(a.earnedAt).toLocaleDateString('ru-RU')}</span>
-                            </div>
-                        ))}
-                    </div>
+                    <>
+                        <p className="subtitle ach-hint">Отметьте звёздочкой одно достижение — его значок появится рядом с вашим именем в рейтинге.</p>
+                        <div className="ach-grid">
+                            {achievements.map((a) => {
+                                const isFav = featured === a.code;
+                                return (
+                                    <div className={'ach-card' + (isFav ? ' ach-card-fav' : '')} key={a.code || a._id}>
+                                        <button
+                                            type="button"
+                                            className={'ach-star' + (isFav ? ' active' : '')}
+                                            onClick={() => toggleFeatured(a.code)}
+                                            title={isFav ? 'Убрать из избранного' : 'В избранное (значок в рейтинге)'}
+                                            aria-pressed={isFav}
+                                        >
+                                            <Icon name="star" size={16} fill={isFav ? 'currentColor' : 'none'} />
+                                        </button>
+                                        <span className="ach-card-icon"><Icon name={ACH_ICONS[a.code] || 'trophy'} size={26} /></span>
+                                        <span className="ach-card-title">{a.title}</span>
+                                        <span className="ach-card-date">{new Date(a.earnedAt).toLocaleDateString('ru-RU')}</span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </>
                 )}
             </section>
 

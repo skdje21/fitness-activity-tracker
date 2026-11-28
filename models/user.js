@@ -10,6 +10,10 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       // У пользователя много активностей
       User.hasMany(models.Activity, { foreignKey: 'userId', as: 'activities' });
+      // Закреплённый значок — ссылка на справочник достижений
+      User.belongsTo(models.AchievementType, {
+        foreignKey: 'featuredAchievement', targetKey: 'code', as: 'featured',
+      });
     }
   }
   User.init({
@@ -47,6 +51,12 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.BOOLEAN,
         allowNull: false,
         defaultValue: false,
+    },
+    // Код достижения, закреплённого как значок в рейтинге (FK на AchievementTypes)
+    featuredAchievement: {
+        type: DataTypes.STRING(50),
+        allowNull: true,
+        defaultValue: null,
     },
 }, {
     sequelize,
