@@ -12,7 +12,8 @@ export function SeriesChart({ data, metric, range, unit }) {
     if (!data || data.length === 0) return <p className="subtitle">Нет данных за период</p>;
 
     // Сверху оставляем больше воздуха, чем снизу: туда всплывает подсказка
-    const W = 700, H = 180, PX = 40, PY_TOP = 36, PY_BOT = 20;
+    // Подписи оси Y вынесены внутрь области графика, поэтому боковые поля минимальны
+    const W = 700, H = 180, PX = 10, PY_TOP = 34, PY_BOT = 22;
     const plotW = W - PX * 2, plotH = H - PY_TOP - PY_BOT;
     const vals = data.map(d => d[metric] || 0);
     const maxVal = Math.max(1, ...vals);
@@ -30,12 +31,15 @@ export function SeriesChart({ data, metric, range, unit }) {
     return (
         <div className="series-chart-wrap">
             <svg viewBox={`0 0 ${W} ${H}`} className="series-chart-svg">
-                {[0, 0.25, 0.5, 0.75, 1].map(f => {
+                {[0, 0.5, 1].map(f => {
                     const y = PY_TOP + plotH - f * plotH;
                     return (
                         <g key={f}>
-                            <line x1={PX} y1={y} x2={W - PX} y2={y} stroke="var(--border)" strokeWidth="0.5" />
-                            <text x={PX - 4} y={y + 3} textAnchor="end" fill="var(--muted)" fontSize="9">{nf(Math.round(maxVal * f))}</text>
+                            <line x1={PX} y1={y} x2={W - PX} y2={y} className="chart-grid-line" />
+                            {/* Значение подписано над своей линией, слева — так ось не съедает ширину */}
+                            {f > 0 && (
+                                <text x={PX} y={y - 5} textAnchor="start" className="chart-axis">{nf(Math.round(maxVal * f))}</text>
+                            )}
                         </g>
                     );
                 })}
@@ -51,12 +55,12 @@ export function SeriesChart({ data, metric, range, unit }) {
                            onMouseLeave={() => setHover(null)}>
                             <rect
                                 x={x - barW / 2} y={y} width={barW} height={Math.max(1, h)}
-                                rx={3}
-                                fill={hover?.i === i ? '#34d399' : '#22c55e'}
-                                opacity={hover?.i === i ? 1 : 0.8}
+                                rx={4}
+                                className="chart-bar"
+                                fill={hover?.i === i ? 'var(--primary)' : 'var(--chart-bar)'}
                             />
                             {i % step === 0 && (
-                                <text x={x} y={H - 2} textAnchor="middle" fill="var(--muted)" fontSize="9">{formatLabel(d)}</text>
+                                <text x={x} y={H - 4} textAnchor="middle" className="chart-axis">{formatLabel(d)}</text>
                             )}
                         </g>
                     );
@@ -65,13 +69,13 @@ export function SeriesChart({ data, metric, range, unit }) {
                 {hover && (() => {
                     // Держим подсказку внутри области графика: у максимального столбца
                     // она иначе уезжает за верхний край, у крайних — за боковые
-                    const TW = 100, TH = 22;
+                    const TW = 140, TH = 26;
                     const tx = Math.min(W - TW / 2 - 2, Math.max(TW / 2 + 2, hover.x));
-                    const ty = Math.max(2, hover.y - TH - 8);
+                    const ty = Math.max(2, hover.y - TH - 10);
                     return (
                         <g style={{ pointerEvents: 'none' }}>
-                            <rect x={tx - TW / 2} y={ty} width={TW} height={TH} rx={6} fill="var(--card)" stroke="var(--border)" />
-                            <text x={tx} y={ty + 15} textAnchor="middle" fill="var(--text)" fontSize="11" fontWeight="600">{nf(hover.v)} {metricLabel}</text>
+                            <rect x={tx - TW / 2} y={ty} width={TW} height={TH} rx={8} className="chart-tip-box" />
+                            <text x={tx} y={ty + 18} textAnchor="middle" className="chart-tip-text">{nf(hover.v)} {metricLabel}</text>
                         </g>
                     );
                 })()}
@@ -88,7 +92,7 @@ export function DonutChart({ data, colors, centerLabel = 'шагов' }) {
     const total = data.reduce((s, d) => s + (d.totalSteps || 0), 0);
     if (total === 0) return null;
 
-    const R = 70, r = 42, cx = 90, cy = 90;
+    const R = 72, r = 54, cx = 90, cy = 90;
     let startAngle = -Math.PI / 2;
 
     const slices = data.map((d, i) => {
@@ -126,16 +130,16 @@ export function DonutChart({ data, colors, centerLabel = 'шагов' }) {
                         key={s.type}
                         d={s.path}
                         fill={s.color}
-                        opacity={hover === null || hover === i ? 1 : 0.4}
+                        opacity={hover === null || hover === i ? 1 : 0.28}
                         onMouseEnter={() => setHover(i)}
                         onMouseLeave={() => setHover(null)}
                         style={{ transition: 'opacity 0.2s', cursor: 'pointer' }}
                     />
                 ))}
-                <text x={cx} y={cy - 6} textAnchor="middle" fill="var(--text)" fontSize="14" fontWeight="700">
+                <text x={cx} y={cy - 4} textAnchor="middle" className="donut-center-val" fontSize="17" fontWeight="500">
                     {hover !== null ? `${slices[hover].pct}%` : nf(total)}
                 </text>
-                <text x={cx} y={cy + 10} textAnchor="middle" fill="var(--muted)" fontSize="10">
+                <text x={cx} y={cy + 13} textAnchor="middle" className="donut-center-lbl" fontSize="10">
                     {hover !== null ? slices[hover].type : centerLabel}
                 </text>
             </svg>

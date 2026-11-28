@@ -10,7 +10,7 @@ const PERIODS = [
     { key: 'all', label: 'Всё время' },
 ];
 
-const MEDAL_COLORS = ['#fbbf24', '#cbd5e1', '#d8945f'];
+const MEDAL_COLORS = ['#E8B341', '#C6CAD2', '#C98A5A'];
 
 function nf(n) { return Number(n || 0).toLocaleString('ru-RU'); }
 
@@ -65,7 +65,7 @@ export default function FeedPage({ token }) {
                 {loading ? (
                     <p className="subtitle">Загрузка…</p>
                 ) : board.length === 0 ? (
-                    <p className="subtitle">Пока нет данных за этот период</p>
+                    <p className="subtitle">За этот период никто не тренировался. Выберите период подлиннее или добавьте активность.</p>
                 ) : (
                     <div className="leaderboard">
                         {board.map((row, i) => {

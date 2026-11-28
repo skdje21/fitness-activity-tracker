@@ -68,6 +68,39 @@ function fmtDateTime(raw) {
     return d.toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
+/* ============================================================
+   Скелетоны загрузки: повторяют форму будущего содержимого,
+   поэтому при появлении данных вёрстка не прыгает.
+   ============================================================ */
+function TableSkeleton({ rows = 6 }) {
+    return (
+        <div className="skeleton-rows" aria-busy="true" aria-label="Загрузка данных">
+            {Array.from({ length: rows }).map((_, i) => (
+                <div className="skeleton sk-line sk-w-100" key={i} />
+            ))}
+        </div>
+    );
+}
+
+function KpiSkeleton() {
+    return (
+        <div className="dash-skeleton" aria-busy="true" aria-label="Загрузка аналитики">
+            <div className="admin-kpi-grid">
+                {Array.from({ length: 8 }).map((_, i) => (
+                    <div className="stat-card skeleton-card" key={i}>
+                        <div className="skeleton sk-line-lg sk-w-50" />
+                        <div className="skeleton sk-line sk-w-70" />
+                    </div>
+                ))}
+            </div>
+            <div className="card skeleton-card">
+                <div className="skeleton sk-line sk-w-30" />
+                <div className="skeleton sk-block" />
+            </div>
+        </div>
+    );
+}
+
 export default function AdminPage({ me }) {
     const [tab, setTab] = useState('overview');
     const [notice, setNotice] = useState(null);
@@ -145,7 +178,7 @@ function OverviewTab({ onNotice }) {
             </div>
         );
     }
-    if (!data) return <div className="loader"><div className="spinner"></div><p>Загрузка…</p></div>;
+    if (!data) return <KpiSkeleton />;
 
     const k = data.kpi;
     const tiles = [
@@ -281,16 +314,18 @@ function UsersTab({ me, onNotice }) {
                 </div>
 
                 {loading ? (
-                    <div className="loader"><div className="spinner"></div><p>Загрузка…</p></div>
+                    <TableSkeleton rows={6} />
                 ) : rows.length === 0 ? (
                     <div className="empty">
-                        <div className="empty-icon"><Icon name="inbox" size={40} /></div>
-                        <p>Пользователи не найдены</p>
+                        <div className="empty-icon"><Icon name={search ? 'search' : 'users'} size={40} /></div>
+                        {search
+                            ? <p>По запросу «{search}» никого не нашлось. Проверьте имя или адрес почты.</p>
+                            : <p>В системе пока нет ни одного пользователя.</p>}
                     </div>
                 ) : (
                     <>
                         <div className="table-wrap">
-                            <table className="table">
+                            <table className="table table-cards">
                                 <thead>
                                     <tr>
                                         <th>Пользователь</th>
@@ -321,7 +356,7 @@ function UsersTab({ me, onNotice }) {
                                                         <span className="admin-user-email">{u.email}</span>
                                                     </div>
                                                 </td>
-                                                <td>
+                                                <td data-label="Статус">
                                                     <div className="admin-status">
                                                         {u.role === 'admin' && <span className="chip chip-admin">admin</span>}
                                                         {u.isBlocked
@@ -330,13 +365,13 @@ function UsersTab({ me, onNotice }) {
                                                         {locked && <span className="chip chip-warn">вход закрыт</span>}
                                                     </div>
                                                 </td>
-                                                <td className="num">
+                                                <td className="num" data-label="Активности">
                                                     {u.role === 'admin' ? <span className="cell-empty">—</span> : nf(u.activityCount)}
                                                 </td>
-                                                <td className="num">
+                                                <td className="num" data-label="Шаги">
                                                     {u.role === 'admin' ? <span className="cell-empty">—</span> : nf(u.totalSteps)}
                                                 </td>
-                                                <td>{fmtDate(u.createdAt)}</td>
+                                                <td data-label="Регистрация">{fmtDate(u.createdAt)}</td>
                                                 <td className="actions" onClick={(e) => e.stopPropagation()}>
                                                     <button className="icon-btn" title="Детали" onClick={() => setDetailId(u.id)}>
                                                         <Icon name="info" size={15} />
@@ -650,16 +685,18 @@ function ActivitiesTab({ onNotice }) {
                 </div>
 
                 {loading ? (
-                    <div className="loader"><div className="spinner"></div><p>Загрузка…</p></div>
+                    <TableSkeleton rows={6} />
                 ) : rows.length === 0 ? (
                     <div className="empty">
-                        <div className="empty-icon"><Icon name="inbox" size={40} /></div>
-                        <p>Записей не найдено</p>
+                        <div className="empty-icon"><Icon name={(type || minSteps) ? 'search' : 'inbox'} size={40} /></div>
+                        {(type || minSteps)
+                            ? <p>Под текущий фильтр не попала ни одна запись. Ослабьте порог шагов или очистите тип.</p>
+                            : <p>Пользователи ещё не добавили ни одной активности — модерировать нечего.</p>}
                     </div>
                 ) : (
                     <>
                         <div className="table-wrap">
-                            <table className="table">
+                            <table className="table table-cards">
                                 <thead>
                                     <tr>
                                         <th>Дата</th>
@@ -674,14 +711,14 @@ function ActivitiesTab({ onNotice }) {
                                     {rows.map((a) => (
                                         <tr key={a.id} className={a.steps >= SUSPICIOUS ? 'row-suspicious' : ''}>
                                             <td>{fmtDate(a.date)}</td>
-                                            <td>
+                                            <td data-label="Пользователь">
                                                 <div className="admin-user-cell">
                                                     <span className="admin-user-name">{a.name || '—'}</span>
                                                     <span className="admin-user-email">{a.email}</span>
                                                 </div>
                                             </td>
-                                            <td><span className="badge">{a.type}</span></td>
-                                            <td className="num">
+                                            <td data-label="Тип"><span className="badge">{a.type}</span></td>
+                                            <td className="num" data-label="Шаги">
                                                 {nf(a.steps)}
                                                 {a.steps >= SUSPICIOUS && (
                                                     <span className="chip chip-warn admin-flag" title="Подозрительно много шагов">
@@ -689,7 +726,7 @@ function ActivitiesTab({ onNotice }) {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="num">{nf(a.calories)}</td>
+                                            <td className="num" data-label="Калории">{nf(a.calories)}</td>
                                             <td className="actions">
                                                 <button className="icon-btn danger" title="Удалить запись" onClick={() => setConfirm(a)}>
                                                     <Icon name="trash" size={15} />
@@ -773,16 +810,16 @@ function LogsTab({ onNotice }) {
             </div>
 
             {loading ? (
-                <div className="loader"><div className="spinner"></div><p>Загрузка…</p></div>
+                <TableSkeleton rows={8} />
             ) : rows.length === 0 ? (
                 <div className="empty">
                     <div className="empty-icon"><Icon name="clock" size={40} /></div>
-                    <p>Журнал пуст — действий ещё не было</p>
+                    <p>Журнал пуст. Здесь появятся блокировки, смены ролей и удаления — с указанием администратора и времени.</p>
                 </div>
             ) : (
                 <>
                     <div className="table-wrap">
-                        <table className="table">
+                        <table className="table table-cards">
                             <thead>
                                 <tr>
                                     <th>Когда</th>
@@ -797,13 +834,13 @@ function LogsTab({ onNotice }) {
                                     return (
                                         <tr key={l._id}>
                                             <td>{fmtDateTime(l.createdAt)}</td>
-                                            <td>
+                                            <td data-label="Администратор">
                                                 <div className="admin-user-cell">
                                                     <span className="admin-user-email">{l.adminEmail}</span>
                                                 </div>
                                             </td>
-                                            <td><span className={'chip ' + a.cls}>{a.label}</span></td>
-                                            <td>
+                                            <td data-label="Действие"><span className={'chip ' + a.cls}>{a.label}</span></td>
+                                            <td data-label="Объект">
                                                 <div className="admin-user-cell">
                                                     <span className="admin-user-name">{l.targetLabel || l.targetId}</span>
                                                     {l.details && <span className="admin-user-email">{l.details}</span>}

@@ -12,7 +12,8 @@ export const ACH_ICONS = {
     streak_3: 'calendar', streak_7: 'calendar', streak_14: 'flame', streak_30: 'trophy',
     multisport: 'sparkles', multisport_4: 'sparkles',
 };
-const TYPE_COLORS = ['#22c55e', '#3b82f6', '#f59e0b', '#a855f7', '#ef4444', '#14b8a6'];
+// Согласованная категориальная палитра: акцент бренда + семантические оттенки
+const TYPE_COLORS = ['#4ADE6A', '#5B9DF9', '#F0A92B', '#A78BFA', '#F2555A', '#2FD3A0'];
 const RANGES = [
     { key: '7d', label: '7 дней' },
     { key: '30d', label: '30 дней' },
@@ -79,7 +80,22 @@ export default function DashboardPage() {
         );
     }
     if (!data) {
-        return <div className="loader"><div className="spinner"></div><p>Загрузка…</p></div>;
+        // Скелетон повторяет структуру дашборда: при появлении данных вёрстка не прыгает
+        return (
+            <div className="dash-skeleton" aria-busy="true" aria-label="Загрузка статистики">
+                <div className="skeleton sk-line sk-w-30" />
+                <div className="dash-cards">
+                    <div className="card skeleton-card"><div className="skeleton sk-line-lg sk-w-50" /><div className="skeleton sk-line sk-w-30" /></div>
+                    <div className="card skeleton-card"><div className="skeleton sk-line-lg sk-w-70" /><div className="skeleton sk-line sk-w-50" /></div>
+                    <div className="card skeleton-card"><div className="skeleton sk-line-lg sk-w-70" /><div className="skeleton sk-line sk-w-50" /></div>
+                </div>
+                <div className="dash-grid">
+                    <div className="card skeleton-card"><div className="skeleton sk-line sk-w-30" /><div className="skeleton sk-line sk-w-100" /><div className="skeleton sk-line sk-w-100" /></div>
+                    <div className="card skeleton-card"><div className="skeleton sk-line sk-w-30" /><div className="skeleton sk-line sk-w-70" /><div className="skeleton sk-line sk-w-50" /></div>
+                </div>
+                <div className="card skeleton-card"><div className="skeleton sk-line sk-w-30" /><div className="skeleton sk-block" /></div>
+            </div>
+        );
     }
 
     const byType = (data.byType || []).slice().sort((a, b) => b.totalSteps - a.totalSteps);
@@ -109,8 +125,8 @@ export default function DashboardPage() {
                         <h3>Цели на сегодня</h3>
                         <Link to="/profile" className="auth-link">Изменить</Link>
                     </div>
-                    <GoalBar label="Шаги" value={data.today.steps} goal={data.goals.dailySteps} percent={data.progress.steps} color="#22c55e" />
-                    <GoalBar label="Калории" value={data.today.calories} goal={data.goals.dailyCalories} percent={data.progress.calories} color="#f59e0b" />
+                    <GoalBar label="Шаги" value={data.today.steps} goal={data.goals.dailySteps} percent={data.progress.steps} color="var(--primary)" />
+                    <GoalBar label="Калории" value={data.today.calories} goal={data.goals.dailyCalories} percent={data.progress.calories} color="var(--warn)" />
                 </section>
 
                 {/* Достижения */}
@@ -120,7 +136,7 @@ export default function DashboardPage() {
                         {data.achievements.length > 4 && <Link to="/profile" className="auth-link">Все →</Link>}
                     </div>
                     {data.achievements.length === 0 ? (
-                        <p className="subtitle">Пока нет — добавьте активности!</p>
+                        <p className="subtitle">Первое достижение откроется сразу после первой записи.</p>
                     ) : (
                         <div className="ach-list">
                             {data.achievements.slice(0, 4).map((a) => (
@@ -147,7 +163,6 @@ export default function DashboardPage() {
                 <div className="metric-toggle">
                     <button className={'metric-btn' + (seriesMetric === 'steps' ? ' active' : '')} onClick={() => setSeriesMetric('steps')}>Шаги</button>
                     <button className={'metric-btn' + (seriesMetric === 'calories' ? ' active' : '')} onClick={() => setSeriesMetric('calories')}>Калории</button>
-                    <button className={'metric-btn' + (seriesMetric === 'minutes' ? ' active' : '')} onClick={() => setSeriesMetric('minutes')}>Минуты</button>
                 </div>
                 <SeriesChart data={series} metric={seriesMetric} range={range} />
             </section>
@@ -183,9 +198,9 @@ export default function DashboardPage() {
                     <Link to="/activities" className="auth-link">Все →</Link>
                 </div>
                 {recent.length === 0 ? (
-                    <p className="subtitle">Пока нет записей.</p>
+                    <p className="subtitle">Здесь появятся пять последних тренировок.</p>
                 ) : (
-                    <table className="table">
+                    <table className="table table-compact">
                         <tbody>
                             {recent.map((a) => (
                                 <tr key={a.id}>

@@ -116,7 +116,17 @@ export default function ProfilePage({ onLogout }) {
     }
 
     if (loading) {
-        return <div className="loader"><div className="spinner"></div><p>Загрузка профиля…</p></div>;
+        // Скелетон повторяет раскладку профиля: две карточки сверху, затем график
+        return (
+            <div className="dash-skeleton" aria-busy="true" aria-label="Загрузка профиля">
+                <div className="skeleton sk-line sk-w-30" />
+                <div className="dash-grid">
+                    <div className="card skeleton-card"><div className="skeleton sk-line sk-w-50" /><div className="skeleton sk-line-lg sk-w-100" /></div>
+                    <div className="card skeleton-card"><div className="skeleton sk-line sk-w-50" /><div className="skeleton sk-line-lg sk-w-100" /></div>
+                </div>
+                <div className="card skeleton-card"><div className="skeleton sk-line sk-w-30" /><div className="skeleton sk-block" /></div>
+            </div>
+        );
     }
 
     // ИМТ (BMI)
@@ -219,7 +229,7 @@ export default function ProfilePage({ onLogout }) {
                 </form>
 
                 {weightHistory.length === 0 ? (
-                    <p className="subtitle">Пока нет записей веса.</p>
+                    <p className="subtitle">Добавьте первое измерение — и здесь появится график динамики.</p>
                 ) : (
                     <>
                         {/* Линейный SVG-график */}
@@ -235,7 +245,7 @@ export default function ProfilePage({ onLogout }) {
             <section className="card">
                 <h3>Достижения ({achievements.length})</h3>
                 {achievements.length === 0 ? (
-                    <p className="subtitle">Пока нет — добавляйте активности, чтобы получить бейджи!</p>
+                    <p className="subtitle">Достижения открываются сами: за первую запись, за серию дней подряд, за набранные шаги и калории.</p>
                 ) : (
                     <>
                         <p className="subtitle ach-hint">Отметьте звёздочкой одно достижение — его значок появится рядом с вашим именем в рейтинге.</p>
@@ -315,9 +325,9 @@ function WeightLineChart({ data, minW, maxW }) {
                 {yTicks.map((val, i) => (
                     <g key={i}>
                         <line x1={padX} y1={y(val)} x2={W - padR} y2={y(val)}
-                            stroke="var(--border)" strokeWidth="0.5" strokeDasharray="4 3" />
+                            className="chart-grid-line" />
                         <text x={padX - 6} y={y(val) + 4} textAnchor="end"
-                            fill="var(--text)" fontSize="10" opacity="0.7">{val.toFixed(1)}</text>
+                            className="chart-axis">{val.toFixed(1)}</text>
                     </g>
                 ))}
 
@@ -325,7 +335,7 @@ function WeightLineChart({ data, minW, maxW }) {
                 <path d={areaPath} fill="url(#weightGrad)" opacity="0.3" />
 
                 {/* Линия графика */}
-                <polyline points={polyline} fill="none" stroke="#22c55e" strokeWidth="2.5"
+                <polyline points={polyline} fill="none" stroke="var(--primary)" strokeWidth="2"
                     strokeLinecap="round" strokeLinejoin="round" />
 
                 {/* Точки + подписи оси X */}
@@ -335,13 +345,13 @@ function WeightLineChart({ data, minW, maxW }) {
                     const dateLabel = new Date(e.date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
                     return (
                         <g key={i}>
-                            <circle cx={cx} cy={cy} r="4" fill="#22c55e" stroke="var(--card)" strokeWidth="2" />
+                            <circle cx={cx} cy={cy} r="4" fill="var(--primary)" stroke="var(--card)" strokeWidth="2" />
                             {/* Значение над точкой */}
                             <text x={cx} y={cy - 10} textAnchor="middle"
-                                fill="var(--text)" fontSize="10" fontWeight="600">{e.weight}</text>
+                                className="chart-label">{e.weight}</text>
                             {/* Дата под осью */}
                             <text x={cx} y={H - 4} textAnchor="middle"
-                                fill="var(--text)" fontSize="9" opacity="0.7">{dateLabel}</text>
+                                className="chart-axis">{dateLabel}</text>
                         </g>
                     );
                 })}
@@ -349,8 +359,8 @@ function WeightLineChart({ data, minW, maxW }) {
                 {/* Градиент для заливки */}
                 <defs>
                     <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#22c55e" />
-                        <stop offset="100%" stopColor="#22c55e" stopOpacity="0" />
+                        <stop offset="0%" stopColor="var(--primary)" />
+                        <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
                     </linearGradient>
                 </defs>
             </svg>

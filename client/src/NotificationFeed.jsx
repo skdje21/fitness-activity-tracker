@@ -108,7 +108,7 @@ export default function NotificationFeed({ token }) {
                     <div className="feed-list-head">События</div>
                     <div className="feed-list" ref={feedRef}>
                         {notes.length === 0 ? (
-                            <p className="subtitle" style={{ padding: '8px 4px' }}>Пока нет событий…</p>
+                            <p className="subtitle" style={{ padding: '8px 4px' }}>Событий пока нет. Они появятся здесь, как только кто-нибудь добавит активность.</p>
                         ) : (
                             notes.map((n, i) => (
                                 <div key={n._id || i} className="feed-item">

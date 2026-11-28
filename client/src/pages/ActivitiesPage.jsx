@@ -111,7 +111,17 @@ export default function ActivitiesPage() {
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
     if (loading && activities.length === 0) {
-        return <div className="loader"><div className="spinner"></div><p>Загрузка данных…</p></div>;
+        // Скелетон держит форму списка: при появлении данных страница не прыгает
+        return (
+            <section className="card skeleton-card" aria-busy="true" aria-label="Загрузка активностей">
+                <div className="skeleton sk-line-lg sk-w-100" />
+                <div className="skeleton-rows">
+                    {Array.from({ length: 6 }).map((_, i) => (
+                        <div className="skeleton sk-line sk-w-100" key={i} />
+                    ))}
+                </div>
+            </section>
+        );
     }
     if (error) {
         return (
@@ -149,14 +159,20 @@ export default function ActivitiesPage() {
 
                 {visible.length === 0 ? (
                     <div className="empty">
-                        <div className="empty-icon"><Icon name="inbox" size={40} /></div>
-                        <p>Записей не найдено</p>
-                        <button className="btn btn-primary" onClick={() => setModal({ mode: 'add' })}>Добавить первую</button>
+                        <div className="empty-icon"><Icon name={search ? 'search' : 'inbox'} size={40} /></div>
+                        {search ? (
+                            <p>По запросу «{search}» ничего не нашлось. Попробуйте другой тип активности или очистите поиск.</p>
+                        ) : (
+                            <p>Пока ни одной записи. Добавьте первую тренировку — здесь появится история шагов и калорий.</p>
+                        )}
+                        {!search && (
+                            <button className="btn btn-primary" onClick={() => setModal({ mode: 'add' })}>Добавить первую</button>
+                        )}
                     </div>
                 ) : (
                     <>
                         <div className="table-wrap">
-                        <table className="table">
+                        <table className="table table-cards">
                             <thead>
                                 <tr>
                                     <th>Дата</th><th>Тип</th>
@@ -168,9 +184,9 @@ export default function ActivitiesPage() {
                                 {visible.map((a, i) => (
                                     <tr key={a.id} className="fade-in-up" style={{ animationDelay: `${0.02 * i}s` }}>
                                         <td>{fmtDate(a.date)}</td>
-                                        <td><span className="badge">{a.type}</span></td>
-                                        <td className="num">{nf(a.steps)}</td>
-                                        <td className="num">{nf(a.calories)}</td>
+                                        <td data-label="Тип"><span className="badge">{a.type}</span></td>
+                                        <td className="num" data-label="Шаги">{nf(a.steps)}</td>
+                                        <td className="num" data-label="Калории">{nf(a.calories)}</td>
                                         <td className="actions">
                                             <button className="icon-btn" title="Редактировать" onClick={() => setModal({ mode: 'edit', item: a })}><Icon name="pencil" size={16} /></button>
                                             <button className="icon-btn danger" title="Удалить" onClick={() => setDeleteItem(a)}><Icon name="trash" size={16} /></button>
