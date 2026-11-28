@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 import Icon from './components/Icon';
+import Select from './components/Select';
 import { ACTIVITY_TYPES } from './constants/activityTypes';
 import { fetchActivityTypes } from './api';
 
@@ -90,9 +91,12 @@ export default function NotificationFeed({ token }) {
                         <div className="feed-send-row">
                             <div className="field">
                                 <label>Тип активности</label>
-                                <select value={type} onChange={e => setType(e.target.value)}>
-                                    {types.map((t) => <option key={t}>{t}</option>)}
-                                </select>
+                                <Select
+                                    value={type}
+                                    onChange={e => setType(e.target.value)}
+                                    label="Тип активности"
+                                    options={types}
+                                />
                             </div>
                             <div className="field">
                                 <label>Шаги</label>

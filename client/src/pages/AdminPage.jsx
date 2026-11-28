@@ -7,6 +7,7 @@ import {
     fetchAdminLogs, exportAdminUsers, exportAdminActivities,
 } from '../api';
 import Icon from '../components/Icon';
+import Select from '../components/Select';
 import Portal from '../components/Portal';
 import { SeriesChart, DonutChart } from '../components/Charts';
 
@@ -301,9 +302,12 @@ function UsersTab({ me, onNotice }) {
                             onChange={(e) => setSearch(e.target.value)}
                         />
                     </div>
-                    <select value={sort} onChange={(e) => setSort(e.target.value)}>
-                        {USER_SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-                    </select>
+                    <Select
+                        value={sort}
+                        onChange={(e) => setSort(e.target.value)}
+                        label="Сортировка"
+                        options={USER_SORTS.map((s) => ({ value: s.key, label: s.label }))}
+                    />
                     <button
                         className="btn btn-ghost btn-icon"
                         title="Скачать список в CSV"

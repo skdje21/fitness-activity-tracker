@@ -3,6 +3,7 @@ import { fetchActivities, addActivity, updateActivity, deleteActivity } from '..
 import ActivityFormModal from '../components/ActivityFormModal';
 import Icon from '../components/Icon';
 import Portal from '../components/Portal';
+import Select from '../components/Select';
 
 function fmtDate(raw) {
     if (!raw) return '—';
@@ -150,11 +151,16 @@ export default function ActivitiesPage() {
                         <span className="search-icon"><Icon name="search" size={16} /></span>
                         <input type="text" placeholder="Поиск по типу…" value={search} onChange={(e) => setSearch(e.target.value)} />
                     </div>
-                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                        <option value="date">Сортировка: по дате</option>
-                        <option value="steps">Сортировка: по шагам ↓</option>
-                        <option value="calories">Сортировка: по калориям ↓</option>
-                    </select>
+                    <Select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        label="Сортировка"
+                        options={[
+                            { value: 'date', label: 'Сортировка: по дате' },
+                            { value: 'steps', label: 'Сортировка: по шагам ↓' },
+                            { value: 'calories', label: 'Сортировка: по калориям ↓' },
+                        ]}
+                    />
                 </div>
 
                 {visible.length === 0 ? (

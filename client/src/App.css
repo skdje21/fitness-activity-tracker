@@ -334,15 +334,24 @@
     letter-spacing: -0.015em;
 }
 
+/* Шапка карточки переносится: на телефоне заголовок и набор действий
+   не обязаны помещаться в одну строку — иначе кнопки уезжают за край */
 .card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 14px;
 }
-.card-head h3 { margin: 0; }
-.card-head-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.card-head h3 { margin: 0; min-width: 0; }
+.card-head-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
 
 .form-card.editing {
     border-color: var(--border-strong);
@@ -640,6 +649,101 @@ select optgroup {
 }
 select option:checked { background-color: #24242A; }
 
+/* ---- Свой выпадающий список (components/Select.jsx) ----
+   Нативный <select> заменён, потому что его раскрытый список рисует
+   операционная система: там системная синяя подсветка и свой фон,
+   на которые CSS не влияет. Здесь список — обычная разметка. */
+.select { position: relative; width: 100%; min-width: 0; }
+
+.select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 16px;            /* 16px, иначе iOS Safari зумит страницу */
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--dur-fast) var(--ease),
+                background var(--dur-fast) var(--ease);
+}
+.select-trigger:disabled { opacity: 0.4; cursor: default; }
+.select[data-open="true"] .select-trigger {
+    border-color: rgba(74, 222, 106, 0.55);
+    background: var(--elevated);
+}
+@media (hover: hover) and (pointer: fine) {
+    .select-trigger:hover:not(:disabled) { border-color: var(--border-strong); }
+}
+
+.select-value {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.select-value-empty { color: var(--muted-2); }
+
+.select-caret {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--primary);
+    transition: transform var(--dur) var(--ease);
+}
+.select[data-open="true"] .select-caret { transform: rotate(180deg); }
+
+.select-list {
+    position: absolute;
+    z-index: 60;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    max-height: 280px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-pop);
+    animation: selectIn var(--dur-fast) var(--ease);
+}
+/* Снизу не хватило места — список раскрывается вверх */
+.select--up .select-list { top: auto; bottom: calc(100% + 6px); }
+
+.select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: var(--t-sm);
+    color: var(--text-2);
+    cursor: pointer;
+}
+.select-option-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Пункт под курсором или кареткой — один и тот же стиль:
+   мышь и клавиатура не спорят за подсветку */
+.select-option[data-active="true"] { background: var(--card-2); color: var(--text); }
+/* Выбранный помечен цветом и галочкой, а не системной заливкой */
+.select-option[aria-selected="true"] { color: var(--primary); font-weight: 600; }
+
+@keyframes selectIn { from { opacity: 0; transform: translateY(-4px); } }
+
+@media (pointer: coarse) {
+    .select-option { min-height: 44px; font-size: var(--t-md); }
+}
+
 .form-actions {
     grid-column: 1 / -1;
     display: flex;
@@ -674,7 +778,10 @@ select option:checked { background-color: #24242A; }
     margin-bottom: var(--gap-lg);
 }
 
-.search { position: relative; flex: 1 1 220px; min-width: 0; }
+/* .controls на телефоне — колонка, а в колоночном флексе flex-basis задаёт
+   ВЫСОТУ. Поэтому здесь basis не ставим: иначе блок поиска растягивается
+   по вертикали и иконка уезжает в середину пустоты. */
+.search { position: relative; flex: none; width: 100%; min-width: 0; }
 .search-icon {
     position: absolute;
     left: 14px;
@@ -1744,7 +1851,7 @@ select option:checked { background-color: #24242A; }
 .admin-user-email { font-size: var(--t-xs); color: var(--muted-2); }
 .admin-status { display: flex; flex-wrap: wrap; gap: 4px; }
 .admin-flag { margin-left: 6px; }
-.admin-filter-steps { flex: 0 1 180px; min-width: 120px; }
+.admin-filter-steps { flex: none; width: 100%; min-width: 0; }   /* см. комментарий у .search */
 
 /* ---- Карточка пользователя в модалке ---- */
 .admin-modal-sub { margin: 0 0 14px; }
@@ -1842,8 +1949,16 @@ select option:checked { background-color: #24242A; }
     .profile-edit-grid { grid-template-columns: repeat(4, 1fr); }
     .feed-send-row { grid-template-columns: 1fr 1fr; }
 
+    /* Строкой фильтры выстраиваются только здесь — и тогда basis снова
+       работает по горизонтали, как и задумано */
     .controls { flex-direction: row; align-items: center; flex-wrap: wrap; }
-    .controls select { flex: 0 1 220px; }
+    .controls select,
+    .controls .select { flex: 0 1 230px; width: auto; }
+    .search { flex: 1 1 220px; width: auto; }
+
+    /* На мыши контролы компактнее — 16px нужен только тач-устройствам */
+    .select-trigger { min-height: 40px; font-size: var(--t-sm); }
+    .admin-filter-steps { flex: 0 1 180px; width: auto; min-width: 120px; }
 
     /* ---- Поля на мыши компактнее: 16px нужен только тач-устройствам ---- */
     .field input, .field select, .search input,

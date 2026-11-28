@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { fetchMe, fetchGoals, updateGoals, fetchProfile, updateProfile, addWeight, fetchSummary, setFeaturedAchievement } from '../api';
 import Icon from '../components/Icon';
+import Select from '../components/Select';
 import { ACH_ICONS } from './DashboardPage';
 
 function nf(n) { return Number(n || 0).toLocaleString('ru-RU'); }
@@ -196,11 +197,16 @@ export default function ProfilePage({ onLogout }) {
                                 </div>
                                 <div className="profile-edit-field">
                                     <label>Пол</label>
-                                    <select value={profile.gender} onChange={(e) => setProfile({ ...profile, gender: e.target.value })}>
-                                        <option value="">—</option>
-                                        <option value="male">Мужской</option>
-                                        <option value="female">Женский</option>
-                                    </select>
+                                    <Select
+                                        value={profile.gender}
+                                        onChange={(e) => setProfile({ ...profile, gender: e.target.value })}
+                                        label="Пол"
+                                        options={[
+                                            { value: '', label: '—' },
+                                            { value: 'male', label: 'Мужской' },
+                                            { value: 'female', label: 'Женский' },
+                                        ]}
+                                    />
                                 </div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 14 }}>
