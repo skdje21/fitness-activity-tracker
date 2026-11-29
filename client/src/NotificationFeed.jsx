@@ -47,7 +47,9 @@ export default function NotificationFeed({ token }) {
     useEffect(() => {
         if (!token) return;
 
-        const socket = io('http://localhost:3000', { auth: { token } });
+        // Адрес бэкенда берётся из переменной сборки, как и в остальном клиенте.
+        // В dev это http://localhost:3000, на проде — адрес сервера на Render.
+        const socket = io(import.meta.env.VITE_API_URL, { auth: { token } });
         socketRef.current = socket;
 
         socket.on('connect', () => { setConnected(true); setAuthError(null); });

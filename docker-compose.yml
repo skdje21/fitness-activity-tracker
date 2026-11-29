@@ -6,14 +6,17 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      PG_HOST: db
-      PG_PORT: 5432
-      PG_USER: postgres
-      PG_PASSWORD: postgres
-      PG_DATABASE: fitness_tracker
-      MONGO_URI: mongodb://mongo:27017/fitness_tracker
+      # Postgres вынесен в облако (Neon). Контейнера db больше нет —
+      # строка подключения целиком приходит из .env.
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL не задан в .env}
+      # Mongo вынесен в облако (Atlas). Контейнера mongo больше нет —
+      # строка подключения целиком приходит из .env.
+      MONGO_URI: ${MONGO_URI:?MONGO_URI не задан в .env}
       JWT_SECRET: ${JWT_SECRET:-dev_secret_change_me}
-      REDIS_URL: redis://redis:6379
+      # Redis вынесен в облако (Upstash). Контейнера redis больше нет —
+      # строка rediss:// (с TLS) приходит из .env. Если её нет — код
+      # работает без кэша (деградирует штатно), поэтому переменная необязательна.
+      REDIS_URL: ${REDIS_URL:-}
       # Отправка писем сброса пароля. Значения берутся из .env (Compose читает его
       # для подстановки ${...}). Если переменных нет — код пишется в консоль (fallback).
       SMTP_HOST: ${SMTP_HOST:-}
@@ -21,13 +24,6 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       SMTP_FROM: ${SMTP_FROM:-}
-    depends_on:
-      db:
-        condition: service_healthy
-      mongo:
-        condition: service_started
-      redis:
-        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
       interval: 10s
@@ -44,38 +40,3 @@ services:
       - "80:80"
     depends_on:
       - backend
-
-
-  db:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: fitness_tracker
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  mongo:
-    image: mongo:7
-    volumes:
-      - mongodata:/data/db
-
-  redis:
-    image: redis:7-alpine
-    volumes:
-      - redisdata:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  pgdata:
-  mongodata:
-  redisdata:

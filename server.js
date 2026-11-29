@@ -19,13 +19,26 @@ const setupSwagger = require('./swagger');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Render (и любой PaaS) ставит приложение за обратным прокси. Без этого
+// Express видит IP прокси вместо реального клиента — ломается блокировка
+// по IP и определение протокола.
+app.set('trust proxy', 1);
+
+// Разрешённые источники для CORS. На проде задаём CLIENT_URL (можно несколько
+// через запятую — прод и preview-домены Vercel). Без переменной — '*' для
+// локальной разработки, где фронт на другом порту.
+const CLIENT_URL = process.env.CLIENT_URL;
+const corsOrigin = CLIENT_URL
+    ? CLIENT_URL.split(',').map((s) => s.trim())
+    : '*';
+
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
-setupSocket(io); 
+const io = new Server(server, { cors: { origin: corsOrigin } });
+setupSocket(io);
 
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 
 setupSwagger(app);
