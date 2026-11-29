@@ -29,7 +29,7 @@ export default function DashboardPage() {
     const [error, setError] = useState(false);
 
     // Series chart state
-    const [range, setRange] = useState('7d');
+    const [range, setRange] = useState('30d');
     const [series, setSeries] = useState([]);
     const [seriesMetric, setSeriesMetric] = useState('steps');
 
