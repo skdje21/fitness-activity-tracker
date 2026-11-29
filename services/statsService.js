@@ -4,7 +4,7 @@ const { Activity } = require('../models');
 const UserProfile = require('../models/UserProfile');
 const Achievement = require('../models/Achievement');
 const DailyStat = require('../models/DailyStat');
-const { qualifyingCodes } = require('./achievementCatalog');
+const { qualifyingCodes, getCatalog } = require('./achievementCatalog');
 
 function ymd(value) {
     const d = new Date(value);
@@ -106,6 +106,9 @@ async function recomputeStats(userId) {
     };
     const activeCodes = await qualifyingCodes(metrics);
 
+    // Коды, которых не было у пользователя раньше — именно их транслируем в ленту.
+    const newlyEarnedCodes = activeCodes.filter((code) => !prevEarned[code]);
+
     for (const code of activeCodes) {
         await Achievement.findOneAndUpdate(
             { userId: uid, code },
@@ -146,14 +149,25 @@ async function recomputeStats(userId) {
     // Вернуть совместимый объект для dashboard/summary
     const achievements = await Achievement.find({ userId: uid });
     doc.achievements = achievements;
+    // Непостоянное свойство (не входит в схему, не сохраняется) — список новых кодов.
+    doc.newAchievementCodes = newlyEarnedCodes;
     return doc;
 }
 
+// Возвращает список новых достижений [{ code, title }] для трансляции в ленту.
 async function safeRecompute(userId) {
     try {
-        await recomputeStats(userId);
+        const doc = await recomputeStats(userId);
+        const codes = doc.newAchievementCodes || [];
+        if (!codes.length) return [];
+        const catalog = await getCatalog();
+        const byCode = Object.fromEntries(catalog.map((c) => [c.code, c]));
+        return codes
+            .filter((code) => byCode[code])
+            .map((code) => ({ code, title: byCode[code].title }));
     } catch (err) {
         console.warn('recomputeStats:', err.message);
+        return [];
     }
 }
 

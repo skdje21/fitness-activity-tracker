@@ -35,6 +35,8 @@ const corsOrigin = CLIENT_URL
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: corsOrigin } });
 setupSocket(io);
+// Делаем io доступным в маршрутах/контроллерах (req.app.get('io'))
+app.set('io', io);
 
 
 app.use(helmet());

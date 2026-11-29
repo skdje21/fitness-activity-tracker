@@ -1,6 +1,22 @@
 const { Activity, ActivityType, Sequelize } = require('../models');
 const { safeRecompute } = require('../services/statsService');
 const { cacheDel } = require('../db/redis');
+const { notifyAchievement } = require('../socket/notifications');
+
+// Транслирует новые достижения в общую ленту. Ошибки проглатываем —
+// трансляция не должна влиять на ответ API.
+async function broadcastAchievements(req, newAchievements) {
+    try {
+        const io = req.app.get('io');
+        if (!io || !newAchievements || !newAchievements.length) return;
+        const email = req.user.email || 'Пользователь';
+        for (const a of newAchievements) {
+            await notifyAchievement(io, email, a.title);
+        }
+    } catch (err) {
+        console.warn('broadcastAchievements:', err.message);
+    }
+}
 
 function parseId(req) {
     return Number(req.params.id);
@@ -139,8 +155,9 @@ async function createActivity(req, res, next) {
             return res.status(400).json({ error: typeError });
         }
         const created = await Activity.create({ date, type, steps, calories, duration, userId: req.user.id });
-        await safeRecompute(req.user.id);
+        const newAchievements = await safeRecompute(req.user.id);
         await cacheDel('leaderboard:*');
+        await broadcastAchievements(req, newAchievements);
         res.status(201).json(created);
     } catch (error) {
         next(error);
@@ -170,8 +187,9 @@ async function updateActivity(req, res, next) {
         }
 
         const updated = await Activity.findByPk(id);
-        await safeRecompute(req.user.id);
+        const newAchievements = await safeRecompute(req.user.id);
         await cacheDel('leaderboard:*');
+        await broadcastAchievements(req, newAchievements);
         res.status(200).json(updated);
     } catch (error) {
         next(error);

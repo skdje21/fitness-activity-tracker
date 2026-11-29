@@ -82,4 +82,13 @@ function setupSocket(io) {
     });
 }
 
+// Трансляция полученного достижения в общую ленту (вызывается из HTTP-слоя,
+// когда активность добавлена/изменена и начислено новое достижение).
+async function notifyAchievement(io, userEmail, title) {
+    const text = `${userEmail} получил достижение: ${title}`;
+    const note = await saveNote('achievement', userEmail, text);
+    io.emit('notification', note);
+}
+
 module.exports = setupSocket;
+module.exports.notifyAchievement = notifyAchievement;
