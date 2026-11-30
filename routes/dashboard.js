@@ -241,9 +241,9 @@ router.get('/export', async (req, res, next) => {
         const acts = await Activity.findAll({ where, order: [['date', 'DESC']] });
 
         if (format === 'csv') {
-            const header = 'Дата;Тип;Шаги;Калории;Длительность (мин)\n';
+            const header = 'Дата;Тип;Шаги;Калории\n';
             const rows = acts.map(a =>
-                `${ymd(a.date)};${a.type || ''};${a.steps || 0};${a.calories || 0};${a.duration || 0}`
+                `${ymd(a.date)};${a.type || ''};${a.steps || 0};${a.calories || 0}`
             ).join('\n');
             const bom = '﻿';
             res.setHeader('Content-Type', 'text/csv; charset=utf-8');
