@@ -15,6 +15,7 @@ const options = {
             contact: { name: 'Р.А. Рудковский', email: 'support@fitness-tracker.local' },
         },
         servers: [
+            { url: 'https://fitness-activity-tracker-9jsp.onrender.com', description: 'Прод (Render)' },
             { url: 'http://localhost:3000', description: 'Локальный / Docker' },
         ],
         components: {
