@@ -6,7 +6,6 @@ const DailyStat = require('../models/DailyStat');
 const WeightEntry = require('../models/WeightEntry');
 const { enrich: enrichAchievements } = require('../services/achievementCatalog');
 
-// ==================== UserProfile ====================
 
 router.get('/stats', async (req, res, next) => {
     try {
@@ -52,12 +51,9 @@ router.delete('/stats/:id', async (req, res, next) => {
     } catch (err) { next(err); }
 });
 
-// ==================== Achievements ====================
 
 router.get('/achievements', async (req, res, next) => {
     try {
-        // Факт получения в Mongo — только { userId, code, earnedAt };
-        // название и категорию подмешиваем из каталога (PostgreSQL).
         const earned = await Achievement.find({ userId: String(req.user.id) });
         let items = await enrichAchievements(earned);
         if (req.query.category) items = items.filter((a) => a.category === req.query.category);
@@ -83,7 +79,6 @@ router.delete('/achievements/:id', async (req, res, next) => {
     } catch (err) { next(err); }
 });
 
-// ==================== DailyStats ====================
 
 router.get('/daily-stats', async (req, res, next) => {
     try {
@@ -103,7 +98,6 @@ router.get('/daily-stats/:date', async (req, res, next) => {
     } catch (err) { next(err); }
 });
 
-// ==================== WeightHistory ====================
 
 router.get('/weight-history', async (req, res, next) => {
     try {
@@ -133,7 +127,6 @@ router.delete('/weight-history/:id', async (req, res, next) => {
     } catch (err) { next(err); }
 });
 
-// ==================== Совместимость: вложенные документы byType ====================
 
 router.post('/stats/:id/byType', async (req, res, next) => {
     try {

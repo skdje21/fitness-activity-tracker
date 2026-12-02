@@ -1,4 +1,3 @@
-// Монохромный stroke-набор иконок (стиль Lucide). Без зависимостей, цвет через currentColor.
 const PATHS = {
     home: <><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M9 22V12h6v10" /></>,
     activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,

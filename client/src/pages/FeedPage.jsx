@@ -34,11 +34,10 @@ export default function FeedPage({ token }) {
             .finally(() => setLoading(false));
     }, [period]);
 
-    // Determine current user id from token
     let myId = null;
     try {
         myId = JSON.parse(atob(token.split('.')[1])).id;
-    } catch { /* ignore */ }
+    } catch { }
 
     return (
         <>
@@ -51,7 +50,7 @@ export default function FeedPage({ token }) {
 
             <NotificationFeed token={token} />
 
-            {/* Лидерборд */}
+            {}
             <section className="card">
                 <div className="card-head">
                     <h3>Рейтинг пользователей</h3>

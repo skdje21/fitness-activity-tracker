@@ -16,7 +16,6 @@ function App() {
     const [me, setMe] = useState(null);
     const [loadingMe, setLoadingMe] = useState(false);
 
-    // Текущий пользователь (нужна роль, чтобы показать админку)
     useEffect(() => {
         if (!token) { setMe(null); return; }
         let alive = true;
@@ -46,7 +45,6 @@ function App() {
         );
     }
 
-    // Администратор видит только панель управления — пользовательских разделов у него нет
     if (me?.role === 'admin') {
         return (
             <div className="app admin-mode">

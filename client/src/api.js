@@ -13,7 +13,6 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
-// При 401 с просроченным/битым токеном — очищаем токен и возвращаем на экран входа
 api.interceptors.response.use(
     (response) => response,
     (error) => {
@@ -39,7 +38,6 @@ export const updateActivity = (id, updated) => api.put(`/activities/${id}`, upda
 
 export const deleteActivity = (id) => api.delete(`/activities/${id}`);
 
-// ---------- Дашборд (статистика, цели) ----------
 export const fetchSummary = () => api.get('/dashboard/summary');
 
 export const fetchGoals = () => api.get('/dashboard/goals');
@@ -52,7 +50,6 @@ export const fetchLeaderboard = (period = 'week') => api.get('/dashboard/leaderb
 
 export const exportCSV = () => api.get('/dashboard/export', { params: { format: 'csv' }, responseType: 'blob' });
 
-// ---------- Профиль пользователя ----------
 export const fetchMe = () => api.get('/auth/profile');
 
 export const fetchProfile = () => api.get('/dashboard/profile');
@@ -61,10 +58,8 @@ export const updateProfile = (data) => api.put('/dashboard/profile', data);
 
 export const addWeight = (entry) => api.post('/dashboard/weight', entry);
 
-// Отметить достижение избранным (значок в рейтинге); code=null снимает отметку
 export const setFeaturedAchievement = (code) => api.put('/dashboard/featured-achievement', { code });
 
-// ---------- Аутентификация ----------
 export const register = (email, password, name) => api.post('/auth/register', { email, password, name });
 
 export const updateName = (name) => api.put('/auth/profile', { name });
@@ -76,7 +71,6 @@ export const forgotPassword = (email) => api.post('/auth/forgot-password', { ema
 export const resetPassword = (email, code, newPassword) =>
     api.post('/auth/reset-password', { email, code, newPassword });
 
-// ---------- Админ-панель ----------
 export const fetchAdminOverview = () => api.get('/admin/overview');
 
 export const fetchAdminUsers = (params = {}) => api.get('/admin/users', { params });
@@ -108,7 +102,7 @@ export function saveToken(token) {
 }
 
 export async function logout() {
-    try { await api.post('/auth/logout'); } catch { /* ignore */ }
+    try { await api.post('/auth/logout'); } catch { }
     localStorage.removeItem('token');
 }
 

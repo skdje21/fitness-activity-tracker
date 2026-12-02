@@ -1,11 +1,10 @@
 'use strict';
 
-/** Добавляет связь активности с пользователем (Activities.userId -> Users.id). */
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.addColumn('Activities', 'userId', {
             type: Sequelize.INTEGER,
-            allowNull: true, // nullable, чтобы не ломать существующие записи
+            allowNull: true,
             references: { model: 'Users', key: 'id' },
             onUpdate: 'CASCADE',
             onDelete: 'SET NULL',

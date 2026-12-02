@@ -29,7 +29,7 @@ function setupSocket(io) {
 
     io.on('connection', async (socket) => {
 
-        const user = socket.data.user;          // email из проверенного токена
+        const user = socket.data.user;
         console.log('Подключился:', user, socket.id);
 
         onlineCount++;
@@ -49,7 +49,6 @@ function setupSocket(io) {
 
 
         socket.on('activity', async (data) => {
-            // Валидация: шаги — целое 0..200000, тип — короткая строка
             let steps = Number(data && data.steps);
             if (!Number.isInteger(steps) || steps < 0) steps = 0;
             if (steps > 200000) steps = 200000;
@@ -82,8 +81,6 @@ function setupSocket(io) {
     });
 }
 
-// Трансляция полученного достижения в общую ленту (вызывается из HTTP-слоя,
-// когда активность добавлена/изменена и начислено новое достижение).
 async function notifyAchievement(io, userEmail, title) {
     const text = `${userEmail} получил достижение: ${title}`;
     const note = await saveNote('achievement', userEmail, text);

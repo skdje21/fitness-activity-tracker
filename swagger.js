@@ -169,7 +169,6 @@ const options = {
             { name: 'System', description: 'Healthcheck и информация о сервере' },
         ],
         paths: {
-            // ============ System ============
             '/': {
                 get: {
                     tags: ['System'],
@@ -191,7 +190,6 @@ const options = {
                 },
             },
 
-            // ============ Auth ============
             '/auth/register': {
                 post: {
                     tags: ['Auth'],
@@ -321,7 +319,6 @@ const options = {
                 },
             },
 
-            // ============ Activities ============
             '/activities': {
                 get: {
                     tags: ['Activities'],
@@ -403,7 +400,6 @@ const options = {
                 },
             },
 
-            // ============ Dashboard ============
             '/dashboard/summary': {
                 get: {
                     tags: ['Dashboard'],
@@ -506,7 +502,6 @@ const options = {
                 },
             },
 
-            // ============ MongoDB collections ============
             '/mongo/stats': {
                 get: {
                     tags: ['MongoDB'],

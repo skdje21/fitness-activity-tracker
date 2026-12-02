@@ -12,7 +12,6 @@ const ICONS = {
     achievement: { name: 'trophy', color: '#fbbf24' },
 };
 
-// Достаём email из JWT-токена (payload — средняя часть, закодирована base64url)
 function userFromToken(token) {
     try {
         return JSON.parse(atob(token.split('.')[1])).email || 'Пользователь';
@@ -27,7 +26,6 @@ export default function NotificationFeed({ token }) {
     const [notes, setNotes] = useState([]);
     const [online, setOnline] = useState(0);
     const [steps, setSteps] = useState('');
-    // Типы из справочника в БД; константа — запасной вариант
     const [types, setTypes] = useState(ACTIVITY_TYPES);
     const [type, setType] = useState(ACTIVITY_TYPES[0]);
     const socketRef = useRef(null);
@@ -37,18 +35,15 @@ export default function NotificationFeed({ token }) {
         let alive = true;
         fetchActivityTypes()
             .then((r) => { if (alive && Array.isArray(r.data.data) && r.data.data.length) setTypes(r.data.data); })
-            .catch(() => { /* оставляем запасной список */ });
+            .catch(() => { });
         return () => { alive = false; };
     }, []);
 
     const user = token ? userFromToken(token) : '';
 
-    // Подключаемся автоматически, передавая JWT-токен при handshake
     useEffect(() => {
         if (!token) return;
 
-        // Адрес бэкенда берётся из переменной сборки, как и в остальном клиенте.
-        // В dev это http://localhost:3000, на проде — адрес сервера на Render.
         const socket = io(import.meta.env.VITE_API_URL, { auth: { token } });
         socketRef.current = socket;
 
@@ -63,7 +58,6 @@ export default function NotificationFeed({ token }) {
         return () => socket.disconnect();
     }, [token]);
 
-    // Автопрокрутка ленты вниз при новом событии
     useEffect(() => {
         if (feedRef.current) feedRef.current.scrollTop = feedRef.current.scrollHeight;
     }, [notes]);
@@ -81,14 +75,14 @@ export default function NotificationFeed({ token }) {
                 <p className="auth-error">Не удалось подключиться к ленте: {authError}</p>
             ) : (
                 <>
-                    {/* Статус подключения */}
+                    {}
                     <div className="feed-status">
                         <span className={'conn-dot' + (connected ? ' online' : '')}></span>
                         <span>Вы вошли как <b>{user}</b></span>
                         <span className="feed-online">{connected ? `онлайн: ${online}` : 'подключение…'}</span>
                     </div>
 
-                    {/* Отправка события */}
+                    {}
                     <div className="feed-send">
                         <div className="feed-send-row">
                             <div className="field">
@@ -110,7 +104,7 @@ export default function NotificationFeed({ token }) {
                         </div>
                     </div>
 
-                    {/* Лента событий */}
+                    {}
                     <div className="feed-list-head">События</div>
                     <div className="feed-list" ref={feedRef}>
                         {notes.length === 0 ? (

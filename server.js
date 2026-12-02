@@ -19,14 +19,8 @@ const setupSwagger = require('./swagger');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Render (и любой PaaS) ставит приложение за обратным прокси. Без этого
-// Express видит IP прокси вместо реального клиента — ломается блокировка
-// по IP и определение протокола.
 app.set('trust proxy', 1);
 
-// Разрешённые источники для CORS. На проде задаём CLIENT_URL (можно несколько
-// через запятую — прод и preview-домены Vercel). Без переменной — '*' для
-// локальной разработки, где фронт на другом порту.
 const CLIENT_URL = process.env.CLIENT_URL;
 const corsOrigin = CLIENT_URL
     ? CLIENT_URL.split(',').map((s) => s.trim())
@@ -35,7 +29,6 @@ const corsOrigin = CLIENT_URL
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: corsOrigin } });
 setupSocket(io);
-// Делаем io доступным в маршрутах/контроллерах (req.app.get('io'))
 app.set('io', io);
 
 
@@ -59,11 +52,9 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/auth', authRouter);
-// Данные пользователя доступны только после авторизации (JWT)
 app.use('/activities', authMiddleware, activitiesRouter);
 app.use('/mongo', authMiddleware, mongoRouter);
 app.use('/dashboard', authMiddleware, dashboardRouter);
-// Админ-панель: доступна только пользователям с ролью admin
 app.use('/admin', authMiddleware, isAdmin, adminRouter);
 
 app.use((req, res) => {

@@ -1,5 +1,3 @@
-// Сводка для дашборда и управление целями/профилем.
-// Все маршруты под авторизацией (монтируются с authMiddleware в server.js).
 const express = require('express');
 const router = express.Router();
 const { Activity, User } = require('../models');
@@ -25,7 +23,6 @@ const LIM = {
 const intIn = (v, [min, max]) => Number.isInteger(v) && v >= min && v <= max;
 const numIn = (v, [min, max]) => Number.isFinite(v) && v >= min && v <= max;
 
-// GET /dashboard/summary
 router.get('/summary', async (req, res, next) => {
     try {
         const userId = req.user.id;
@@ -88,28 +85,24 @@ router.get('/summary', async (req, res, next) => {
     }
 });
 
-// PUT /dashboard/featured-achievement — отметить достижение избранным (значок в рейтинге).
-// code: строка — отметить; null/пусто — снять отметку.
 router.put('/featured-achievement', async (req, res, next) => {
     try {
         const userId = req.user.id;
         const code = req.body.code ? String(req.body.code) : null;
 
-        // Отметить можно только полученное достижение
         if (code) {
             const owned = await Achievement.exists({ userId: String(userId), code });
             if (!owned) return res.status(400).json({ error: 'Это достижение ещё не получено' });
         }
 
         await User.update({ featuredAchievement: code }, { where: { id: userId } });
-        await cacheDel('leaderboard:*'); // кэш рейтинга устарел — значок сменился
+        await cacheDel('leaderboard:*');
         res.json({ data: { featuredAchievement: code } });
     } catch (err) {
         next(err);
     }
 });
 
-// GET /dashboard/series?range=7d|30d|3m|1y — данные для графика активности по периодам
 router.get('/series', async (req, res, next) => {
     try {
         const userId = req.user.id;
@@ -148,7 +141,6 @@ router.get('/series', async (req, res, next) => {
             }
             res.json({ data: Object.values(map) });
         } else {
-            // Группировка по неделям
             function weekKey(d) {
                 const dt = new Date(d);
                 const day = dt.getDay() || 7;
@@ -156,7 +148,6 @@ router.get('/series', async (req, res, next) => {
                 return ymd(dt);
             }
             const map = {};
-            // Создаём пустые недели
             for (let i = daysBack - 1; i >= 0; i--) {
                 const d = new Date(now);
                 d.setDate(now.getDate() - i);
@@ -180,7 +171,6 @@ router.get('/series', async (req, res, next) => {
     }
 });
 
-// GET /dashboard/leaderboard?period=week|month|all
 router.get('/leaderboard', async (req, res, next) => {
     try {
         const period = req.query.period || 'week';
@@ -231,7 +221,6 @@ router.get('/leaderboard', async (req, res, next) => {
     }
 });
 
-// GET /dashboard/export?format=csv&from=YYYY-MM-DD&to=YYYY-MM-DD
 router.get('/export', async (req, res, next) => {
     try {
         const userId = req.user.id;
@@ -257,7 +246,6 @@ router.get('/export', async (req, res, next) => {
     }
 });
 
-// GET /dashboard/goals
 router.get('/goals', async (req, res, next) => {
     try {
         const uid = String(req.user.id);
@@ -269,7 +257,6 @@ router.get('/goals', async (req, res, next) => {
     }
 });
 
-// PUT /dashboard/goals
 router.put('/goals', async (req, res, next) => {
     try {
         const uid = String(req.user.id);
@@ -294,7 +281,6 @@ router.put('/goals', async (req, res, next) => {
     }
 });
 
-// GET /dashboard/profile
 router.get('/profile', async (req, res, next) => {
     try {
         const uid = String(req.user.id);
@@ -307,7 +293,6 @@ router.get('/profile', async (req, res, next) => {
     }
 });
 
-// PUT /dashboard/profile
 router.put('/profile', async (req, res, next) => {
     try {
         const uid = String(req.user.id);
@@ -344,7 +329,6 @@ router.put('/profile', async (req, res, next) => {
     }
 });
 
-// POST /dashboard/weight
 router.post('/weight', async (req, res, next) => {
     try {
         const uid = String(req.user.id);
@@ -358,10 +342,8 @@ router.post('/weight', async (req, res, next) => {
             return res.status(400).json({ error: 'Некорректная дата' });
         }
 
-        // Сохранить в коллекцию WeightEntry
         const entry = await WeightEntry.create({ userId: uid, date, weight });
 
-        // Обновить текущий вес в профиле
         let doc = await UserProfile.findOne({ userId: uid });
         if (!doc) doc = new UserProfile({ userId: uid });
         if (!doc.profile) doc.profile = {};

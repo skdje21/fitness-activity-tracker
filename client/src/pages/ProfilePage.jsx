@@ -106,18 +106,17 @@ export default function ProfilePage({ onLogout }) {
     async function toggleFeatured(code) {
         const next = featured === code ? null : code;
         const prev = featured;
-        setFeatured(next); // оптимистичное обновление
+        setFeatured(next);
         try {
             await setFeaturedAchievement(next);
             setNotice({ msg: next ? 'Значок закреплён в рейтинге' : 'Значок снят', ok: true });
         } catch {
-            setFeatured(prev); // откат при ошибке
+            setFeatured(prev);
             setNotice({ msg: 'Не удалось изменить значок', ok: false });
         }
     }
 
     if (loading) {
-        // Скелетон повторяет раскладку профиля: две карточки сверху, затем график
         return (
             <div className="dash-skeleton" aria-busy="true" aria-label="Загрузка профиля">
                 <div className="skeleton sk-line sk-w-30" />
@@ -130,14 +129,12 @@ export default function ProfilePage({ onLogout }) {
         );
     }
 
-    // ИМТ (BMI)
     const h = Number(profile.height);
     const w = Number(profile.weight);
     const bmi = h > 0 && w > 0 ? (w / Math.pow(h / 100, 2)) : null;
     const bmiLabel = bmi == null ? '' :
         bmi < 18.5 ? 'недостаток веса' : bmi < 25 ? 'норма' : bmi < 30 ? 'избыток' : 'ожирение';
 
-    // Данные для линейного графика веса (последние 14 записей)
     const chartData = weightHistory.slice(-14);
     const weights = chartData.map((e) => e.weight);
     const maxW = weights.length ? Math.max(...weights) : 1;
@@ -156,7 +153,7 @@ export default function ProfilePage({ onLogout }) {
             </section>
 
             <div className="dash-grid">
-                {/* Цели */}
+                {}
                 <section className="card">
                     <h3>Дневные цели</h3>
                     <form className="goals-form" onSubmit={saveGoals}>
@@ -174,7 +171,7 @@ export default function ProfilePage({ onLogout }) {
                     </form>
                 </section>
 
-                {/* Физические параметры */}
+                {}
                 <section className="card">
                     <h3>Физические параметры</h3>
                     <div className="profile-edit-wrap">
@@ -222,7 +219,7 @@ export default function ProfilePage({ onLogout }) {
                 </section>
             </div>
 
-            {/* История веса */}
+            {}
             <section className="card">
                 <h3>История веса</h3>
                 <form className="form" onSubmit={submitWeight} style={{ marginBottom: 16 }}>
@@ -238,7 +235,7 @@ export default function ProfilePage({ onLogout }) {
                     <p className="subtitle">Добавьте первое измерение — и здесь появится график динамики.</p>
                 ) : (
                     <>
-                        {/* Линейный SVG-график */}
+                        {}
                         <WeightLineChart data={chartData} minW={minW} maxW={maxW} />
                         <p className="subtitle" style={{ marginTop: 8 }}>
                             Записей: {weightHistory.length}. Последний вес: <b>{nf(weightHistory[weightHistory.length - 1].weight)} кг</b>
@@ -247,7 +244,7 @@ export default function ProfilePage({ onLogout }) {
                 )}
             </section>
 
-            {/* Достижения */}
+            {}
             <section className="card">
                 <h3>Достижения ({achievements.length})</h3>
                 {achievements.length === 0 ? (
@@ -285,21 +282,19 @@ export default function ProfilePage({ onLogout }) {
     );
 }
 
-/* ——— Линейный SVG-график веса ——— */
 function WeightLineChart({ data, minW, maxW }) {
     if (!data.length) return null;
 
-    const W = 600;           // ширина графика (viewBox)
-    const H = 180;           // высота графика
-    const padX = 48;         // отступ слева (для подписей оси Y)
-    const padR = 16;         // отступ справа
+    const W = 600;
+    const H = 180;
+    const padX = 48;
+    const padR = 16;
     const padTop = 16;
-    const padBot = 32;       // для подписей оси X
+    const padBot = 32;
     const plotW = W - padX - padR;
     const plotH = H - padTop - padBot;
 
     const range = maxW - minW || 1;
-    // добавим 5% запаса сверху/снизу для красоты
     const yMin = minW - range * 0.05;
     const yMax = maxW + range * 0.05;
     const yRange = yMax - yMin || 1;
@@ -307,16 +302,13 @@ function WeightLineChart({ data, minW, maxW }) {
     function x(i) { return padX + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW); }
     function y(val) { return padTop + plotH - ((val - yMin) / yRange) * plotH; }
 
-    // Линия
     const points = data.map((e, i) => `${x(i).toFixed(1)},${y(e.weight).toFixed(1)}`);
     const polyline = points.join(' ');
 
-    // Область заливки под линией
     const areaPath = `M ${x(0).toFixed(1)},${(padTop + plotH).toFixed(1)} ` +
         data.map((e, i) => `L ${x(i).toFixed(1)},${y(e.weight).toFixed(1)}`).join(' ') +
         ` L ${x(data.length - 1).toFixed(1)},${(padTop + plotH).toFixed(1)} Z`;
 
-    // Y-ось: 4 горизонтальные линии
     const yTicks = [];
     const tickCount = 4;
     for (let i = 0; i <= tickCount; i++) {
@@ -327,7 +319,7 @@ function WeightLineChart({ data, minW, maxW }) {
     return (
         <div className="weight-chart-wrap">
             <svg viewBox={`0 0 ${W} ${H}`} className="weight-chart-svg" preserveAspectRatio="xMidYMid meet">
-                {/* Горизонтальные линии сетки */}
+                {}
                 {yTicks.map((val, i) => (
                     <g key={i}>
                         <line x1={padX} y1={y(val)} x2={W - padR} y2={y(val)}
@@ -337,14 +329,14 @@ function WeightLineChart({ data, minW, maxW }) {
                     </g>
                 ))}
 
-                {/* Заливка под графиком */}
+                {}
                 <path d={areaPath} fill="url(#weightGrad)" opacity="0.3" />
 
-                {/* Линия графика */}
+                {}
                 <polyline points={polyline} fill="none" stroke="var(--primary)" strokeWidth="2"
                     strokeLinecap="round" strokeLinejoin="round" />
 
-                {/* Точки + подписи оси X */}
+                {}
                 {data.map((e, i) => {
                     const cx = x(i);
                     const cy = y(e.weight);
@@ -352,17 +344,17 @@ function WeightLineChart({ data, minW, maxW }) {
                     return (
                         <g key={i}>
                             <circle cx={cx} cy={cy} r="4" fill="var(--primary)" stroke="var(--card)" strokeWidth="2" />
-                            {/* Значение над точкой */}
+                            {}
                             <text x={cx} y={cy - 10} textAnchor="middle"
                                 className="chart-label">{e.weight}</text>
-                            {/* Дата под осью */}
+                            {}
                             <text x={cx} y={H - 4} textAnchor="middle"
                                 className="chart-axis">{dateLabel}</text>
                         </g>
                     );
                 })}
 
-                {/* Градиент для заливки */}
+                {}
                 <defs>
                     <linearGradient id="weightGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="var(--primary)" />

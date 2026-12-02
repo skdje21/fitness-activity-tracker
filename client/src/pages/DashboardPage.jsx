@@ -12,7 +12,6 @@ export const ACH_ICONS = {
     streak_3: 'calendar', streak_7: 'calendar', streak_14: 'flame', streak_30: 'trophy',
     multisport: 'sparkles', multisport_4: 'sparkles',
 };
-// Согласованная категориальная палитра: акцент бренда + семантические оттенки
 const TYPE_COLORS = ['#4ADE6A', '#5B9DF9', '#F0A92B', '#A78BFA', '#F2555A', '#2FD3A0'];
 const RANGES = [
     { key: '7d', label: '7 дней' },
@@ -28,7 +27,6 @@ export default function DashboardPage() {
     const [recent, setRecent] = useState([]);
     const [error, setError] = useState(false);
 
-    // Series chart state
     const [range, setRange] = useState('30d');
     const [series, setSeries] = useState([]);
     const [seriesMetric, setSeriesMetric] = useState('steps');
@@ -67,7 +65,7 @@ export default function DashboardPage() {
             a.download = 'activities.csv';
             a.click();
             window.URL.revokeObjectURL(url);
-        } catch { /* ignore */ }
+        } catch { }
     }
 
     if (error) {
@@ -80,7 +78,6 @@ export default function DashboardPage() {
         );
     }
     if (!data) {
-        // Скелетон повторяет структуру дашборда: при появлении данных вёрстка не прыгает
         return (
             <div className="dash-skeleton" aria-busy="true" aria-label="Загрузка статистики">
                 <div className="skeleton sk-line sk-w-30" />
@@ -111,7 +108,7 @@ export default function DashboardPage() {
                 <button className="btn btn-ghost btn-icon" onClick={handleExportCSV} title="Скачать CSV"><Icon name="download" size={16} /> Экспорт CSV</button>
             </section>
 
-            {/* Итоги */}
+            {}
             <section className="dash-cards fade-in-up" style={{ animationDelay: '0.05s' }}>
                 <div className={'dash-card' + (data.totals.steps > 0 ? ' filled' : '')}><span className="dash-val">{nf(data.totals.steps)}</span><span className="dash-lbl">Всего шагов</span></div>
                 <div className={'dash-card' + (data.totals.calories > 0 ? ' filled' : '')}><span className="dash-val">{nf(data.totals.calories)}</span><span className="dash-lbl">Всего калорий</span></div>
@@ -119,7 +116,7 @@ export default function DashboardPage() {
             </section>
 
             <div className="dash-grid">
-                {/* Цели */}
+                {}
                 <section className="card">
                     <div className="card-head">
                         <h3>Цели на сегодня</h3>
@@ -129,7 +126,7 @@ export default function DashboardPage() {
                     <GoalBar label="Калории" value={data.today.calories} goal={data.goals.dailyCalories} percent={data.progress.calories} color="var(--warn)" />
                 </section>
 
-                {/* Достижения */}
+                {}
                 <section className="card">
                     <div className="card-head">
                         <h3>Достижения ({data.achievements.length})</h3>
@@ -150,7 +147,7 @@ export default function DashboardPage() {
                 </section>
             </div>
 
-            {/* График активности по периодам */}
+            {}
             <section className="card">
                 <div className="card-head">
                     <h3>Активность</h3>
@@ -167,7 +164,7 @@ export default function DashboardPage() {
                 <SeriesChart data={series} metric={seriesMetric} range={range} />
             </section>
 
-            {/* Donut chart + type bars side-by-side */}
+            {}
             {byType.length > 0 && (
                 <section className="card">
                     <h3>Распределение по типам активности</h3>
@@ -191,7 +188,7 @@ export default function DashboardPage() {
                 </section>
             )}
 
-            {/* Последние активности */}
+            {}
             <section className="card">
                 <div className="card-head">
                     <h3>Последние активности</h3>
@@ -218,9 +215,6 @@ export default function DashboardPage() {
     );
 }
 
-/* ============================================================
-   GoalBar
-   ============================================================ */
 function GoalBar({ label, value, goal, percent, color }) {
     const width = Math.min(100, percent);
     const reached = percent >= 100;

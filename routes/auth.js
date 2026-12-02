@@ -10,16 +10,12 @@ const { blacklistToken } = require('../db/redis');
 const router = express.Router();
 
 const MAX_FAILED_ATTEMPTS = 5;
-const LOCK_DURATION_MS = 5 * 60 * 1000; // 5 минут
+const LOCK_DURATION_MS = 5 * 60 * 1000;
 
-// ---------- Сброс пароля ----------
-// Хранилище кодов подтверждения: email → { code, expiresAt }
 const resetCodes = new Map();
-const RESET_CODE_TTL = 10 * 60 * 1000; // 10 минут
+const RESET_CODE_TTL = 10 * 60 * 1000;
 
-// Отправка кода по email (nodemailer) или вывод в консоль
 async function sendResetCode(email, code) {
-    // Попытка отправить через SMTP если настроен
     if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
         try {
             const nodemailer = require('nodemailer');
@@ -42,7 +38,6 @@ async function sendResetCode(email, code) {
             console.error('[RESET] Ошибка отправки email:', err.message);
         }
     }
-    // Fallback: вывод в консоль (для демо / защиты)
     console.log(`\n===== КОД СБРОСА ПАРОЛЯ =====`);
     console.log(`Email: ${email}`);
     console.log(`Код:   ${code}`);
@@ -50,7 +45,6 @@ async function sendResetCode(email, code) {
     console.log(`=============================\n`);
 }
 
-// POST /auth/forgot-password — запрос кода
 router.post('/forgot-password', async (req, res, next) => {
     try {
         const { email } = req.body;
@@ -59,7 +53,6 @@ router.post('/forgot-password', async (req, res, next) => {
         }
 
         const user = await User.findOne({ where: { email } });
-        // Не раскрываем, существует ли аккаунт (безопасность)
         if (!user) {
             return res.json({ message: 'Если аккаунт существует, код отправлен на указанную почту' });
         }
@@ -75,7 +68,6 @@ router.post('/forgot-password', async (req, res, next) => {
     }
 });
 
-// POST /auth/reset-password — проверка кода и установка нового пароля
 router.post('/reset-password', async (req, res, next) => {
     try {
         const { email, code, newPassword } = req.body;

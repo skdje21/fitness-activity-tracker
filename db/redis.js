@@ -56,7 +56,7 @@ async function cacheSet(key, data, ttlSeconds = 60) {
     if (!available) return;
     try {
         await getClient().set(key, JSON.stringify(data), 'EX', ttlSeconds);
-    } catch { /* ignore */ }
+    } catch { }
 }
 
 async function cacheDel(pattern) {
@@ -64,14 +64,14 @@ async function cacheDel(pattern) {
     try {
         const keys = await getClient().keys(pattern);
         if (keys.length) await getClient().del(...keys);
-    } catch { /* ignore */ }
+    } catch { }
 }
 
 async function blacklistToken(token, ttlSeconds) {
     if (!available) return;
     try {
         await getClient().set(`bl:${token}`, '1', 'EX', ttlSeconds);
-    } catch { /* ignore */ }
+    } catch { }
 }
 
 async function isTokenBlacklisted(token) {

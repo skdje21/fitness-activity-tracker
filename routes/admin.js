@@ -1,5 +1,3 @@
-// Админ-панель: аналитика платформы, управление пользователями и модерация активностей.
-// Все маршруты монтируются с authMiddleware + isAdmin (см. server.js).
 const express = require('express');
 const { QueryTypes } = require('sequelize');
 const { sequelize, User, Activity } = require('../models');
@@ -13,24 +11,19 @@ const { cacheDel } = require('../db/redis');
 
 const router = express.Router();
 
-// Запись в журнал действий администратора.
-// «Выстрелил и забыл»: ошибка логирования (например, Mongo недоступна)
-// не должна срывать саму операцию, поэтому ошибки проглатываются.
 function logAdmin(req, entry) {
     AdminLog.create({
         adminId: String(req.user.id),
         adminEmail: req.user.email || '',
         ...entry,
-    }).catch(() => { /* журнал недоступен — не мешаем основной операции */ });
+    }).catch(() => { });
 }
 
-// Экранирование значения для CSV: оборачиваем в кавычки, удваиваем внутренние.
 function csvCell(value) {
     const s = String(value ?? '');
     return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-// Сборка CSV-файла: BOM для Excel + разделитель «;» (как в экспорте дашборда).
 function sendCsv(res, filename, header, rows) {
     const body = [header.join(';'), ...rows.map((r) => r.map(csvCell).join(';'))].join('\n');
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
@@ -50,7 +43,6 @@ const USER_SORTS = {
     createdAt: 'u."createdAt" DESC',
     activity: '"activityCount" DESC',
     steps: '"totalSteps" DESC',
-    // Пользователи без имени уходят в конец, иначе они забивают начало списка
     name: 'u.name ASC NULLS LAST',
 };
 
@@ -60,9 +52,6 @@ function intParam(value, def, min, max) {
     return Math.min(max, Math.max(min, n));
 }
 
-// ---------------------------------------------------------------
-// GET /admin/overview — сводка по всей платформе
-// ---------------------------------------------------------------
 router.get('/overview', async (req, res, next) => {
     try {
         const [kpi] = await sequelize.query(`
@@ -78,7 +67,6 @@ router.get('/overview', async (req, res, next) => {
                 (SELECT COALESCE(SUM(calories), 0)::int FROM "Activities")                     AS "totalCalories"
         `, { type: QueryTypes.SELECT });
 
-        // Регистрации по дням за последние 30 дней (формат совместим с SeriesChart)
         const registrations = await sequelize.query(`
             SELECT to_char(d.day, 'YYYY-MM-DD') AS date,
                    COUNT(u.id)::int             AS count
@@ -92,7 +80,6 @@ router.get('/overview', async (req, res, next) => {
             ORDER BY d.day
         `, { type: QueryTypes.SELECT });
 
-        // Распределение по типам (формат совместим с DonutChart)
         const byType = await sequelize.query(`
             SELECT COALESCE(NULLIF(type, ''), 'Без типа') AS type,
                    COALESCE(SUM(steps), 0)::int           AS "totalSteps"
@@ -109,9 +96,6 @@ router.get('/overview', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// GET /admin/users — список пользователей (поиск, сортировка, пагинация)
-// ---------------------------------------------------------------
 router.get('/users', async (req, res, next) => {
     try {
         const page = intParam(req.query.page, 1, 1, 100000);
@@ -147,10 +131,6 @@ router.get('/users', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// GET /admin/users/export — выгрузка списка пользователей в CSV
-// Определён до /users/:id, иначе :id перехватит слово "export".
-// ---------------------------------------------------------------
 router.get('/users/export', async (req, res, next) => {
     try {
         const search = (req.query.search || '').trim();
@@ -180,9 +160,6 @@ router.get('/users/export', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// GET /admin/users/:id — карточка пользователя
-// ---------------------------------------------------------------
 router.get('/users/:id', async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -206,14 +183,13 @@ router.get('/users/:id', async (req, res, next) => {
             FROM "Activities" WHERE "userId" = :id
         `, { type: QueryTypes.SELECT, replacements: { id } });
 
-        // Документы из MongoDB (могут отсутствовать — это нормально)
         let profile = null, achievements = [], weights = [];
         try {
             profile = await UserProfile.findOne({ userId: uid }).lean();
             const earned = await Achievement.find({ userId: uid }).lean();
             achievements = await enrichAchievements(earned);
             weights = await WeightEntry.find({ userId: uid }).sort({ date: -1 }).limit(30).lean();
-        } catch { /* Mongo недоступна — отдаём то, что есть */ }
+        } catch { }
 
         res.json({
             data: {
@@ -231,9 +207,6 @@ router.get('/users/:id', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// PATCH /admin/users/:id/block — бан / снятие бана
-// ---------------------------------------------------------------
 router.patch('/users/:id/block', async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -259,9 +232,6 @@ router.patch('/users/:id/block', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// PATCH /admin/users/:id/role — назначить / снять администратора
-// ---------------------------------------------------------------
 router.patch('/users/:id/role', async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -292,9 +262,6 @@ router.patch('/users/:id/role', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// POST /admin/users/:id/unlock — сбросить блокировку входа (брутфорс)
-// ---------------------------------------------------------------
 router.post('/users/:id/unlock', async (req, res, next) => {
     try {
         const user = await User.findByPk(Number(req.params.id));
@@ -315,9 +282,6 @@ router.post('/users/:id/unlock', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// DELETE /admin/users/:id — удалить пользователя и все его данные
-// ---------------------------------------------------------------
 router.delete('/users/:id', async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -338,7 +302,7 @@ router.delete('/users/:id', async (req, res, next) => {
                 Achievement.deleteMany({ userId: uid }),
                 DailyStat.deleteMany({ userId: uid }),
             ]);
-        } catch { /* Mongo недоступна — реляционные данные всё равно удалены */ }
+        } catch { }
 
         await user.destroy();
         await cacheDel('leaderboard:*');
@@ -356,9 +320,6 @@ router.delete('/users/:id', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// GET /admin/activities — все активности платформы (модерация)
-// ---------------------------------------------------------------
 router.get('/activities', async (req, res, next) => {
     try {
         const page = intParam(req.query.page, 1, 1, 100000);
@@ -384,7 +345,6 @@ router.get('/activities', async (req, res, next) => {
             conditions.push('a."date" <= :to');
             replacements.to = req.query.to;
         }
-        // Фильтр аномалий: подозрительно большие значения (анти-чит)
         if (req.query.minSteps) {
             conditions.push('a.steps >= :minSteps');
             replacements.minSteps = intParam(req.query.minSteps, 0, 0, 10000000);
@@ -413,9 +373,6 @@ router.get('/activities', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// DELETE /admin/activities/:id — удалить любую активность
-// ---------------------------------------------------------------
 router.delete('/activities/:id', async (req, res, next) => {
     try {
         const id = Number(req.params.id);
@@ -439,9 +396,6 @@ router.delete('/activities/:id', async (req, res, next) => {
     }
 });
 
-// ---------------------------------------------------------------
-// GET /admin/logs — журнал действий администраторов (пагинация)
-// ---------------------------------------------------------------
 router.get('/logs', async (req, res, next) => {
     try {
         const page = intParam(req.query.page, 1, 1, 100000);
@@ -455,14 +409,10 @@ router.get('/logs', async (req, res, next) => {
 
         res.json({ data: rows, total, page, limit });
     } catch (err) {
-        // Mongo недоступна — отдаём пустой журнал, а не 500
         res.json({ data: [], total: 0, page: 1, limit: 20 });
     }
 });
 
-// ---------------------------------------------------------------
-// GET /admin/activities/export — выгрузка активностей в CSV (с фильтрами)
-// ---------------------------------------------------------------
 router.get('/activities/export', async (req, res, next) => {
     try {
         const conditions = [];

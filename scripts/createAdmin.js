@@ -1,8 +1,3 @@
-// Создание (или обновление) выделенной учётной записи администратора.
-//
-//   node scripts/createAdmin.js                      -> admin@admin.com / admin123
-//   node scripts/createAdmin.js <email> <пароль>      -> свои данные
-//   node scripts/createAdmin.js --list                -> показать всех админов
 require('dotenv').config();
 const bcrypt = require('bcrypt');
 const { User, sequelize } = require('../models');

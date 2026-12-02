@@ -1,5 +1,3 @@
-// Сервис доменной логики: пересчёт статистики и достижений пользователя
-// из его активностей (PostgreSQL) в коллекции MongoDB.
 const { Activity } = require('../models');
 const UserProfile = require('../models/UserProfile');
 const Achievement = require('../models/Achievement');
@@ -47,14 +45,12 @@ async function recomputeStats(userId) {
         if (mm > longestSession.minutes) longestSession = { minutes: mm, date: a.date, activityType: type };
     }
 
-    // Рекорды по дню
     let maxSteps = { value: 0, date: null }, maxCal = { value: 0, date: null };
     for (const [day, v] of Object.entries(perDay)) {
         if (v.steps > maxSteps.value) maxSteps = { value: v.steps, date: day };
         if (v.calories > maxCal.value) maxCal = { value: v.calories, date: day };
     }
 
-    // Самая длинная серия подряд
     const sortedDays = Object.keys(perDay).sort();
     let longest = 0, cur = 0, from = null, bestFrom = null, bestTo = null, prev = null;
     for (const day of sortedDays) {
@@ -80,7 +76,6 @@ async function recomputeStats(userId) {
         },
     };
 
-    // --- UserProfile ---
     let doc = await UserProfile.findOne({ userId: uid });
     if (!doc) {
         doc = new UserProfile({ userId: uid, ...computed });
@@ -89,9 +84,6 @@ async function recomputeStats(userId) {
     }
     await doc.save();
 
-    // --- Achievements ---
-    // Факт получения (code + earnedAt) хранится в MongoDB, а правила и названия —
-    // в каталоге AchievementTypes (PostgreSQL). Какие коды заслужены, решает каталог.
     const existingAch = await Achievement.find({ userId: uid });
     const prevEarned = {};
     for (const a of existingAch) prevEarned[a.code] = a.earnedAt;
@@ -106,7 +98,6 @@ async function recomputeStats(userId) {
     };
     const activeCodes = await qualifyingCodes(metrics);
 
-    // Коды, которых не было у пользователя раньше — именно их транслируем в ленту.
     const newlyEarnedCodes = activeCodes.filter((code) => !prevEarned[code]);
 
     for (const code of activeCodes) {
@@ -118,7 +109,6 @@ async function recomputeStats(userId) {
     }
     await Achievement.deleteMany({ userId: uid, code: { $nin: activeCodes } });
 
-    // --- DailyStats (отдельная коллекция) ---
     const bulkOps = Object.entries(perDay).map(([date, v]) => ({
         updateOne: {
             filter: { userId: uid, date },
@@ -138,7 +128,6 @@ async function recomputeStats(userId) {
     if (bulkOps.length > 0) {
         await DailyStat.bulkWrite(bulkOps);
     }
-    // Удалить дни, которых больше нет в активностях
     const allDays = Object.keys(perDay);
     if (allDays.length > 0) {
         await DailyStat.deleteMany({ userId: uid, date: { $nin: allDays } });
@@ -146,15 +135,12 @@ async function recomputeStats(userId) {
         await DailyStat.deleteMany({ userId: uid });
     }
 
-    // Вернуть совместимый объект для dashboard/summary
     const achievements = await Achievement.find({ userId: uid });
     doc.achievements = achievements;
-    // Непостоянное свойство (не входит в схему, не сохраняется) — список новых кодов.
     doc.newAchievementCodes = newlyEarnedCodes;
     return doc;
 }
 
-// Возвращает список новых достижений [{ code, title }] для трансляции в ленту.
 async function safeRecompute(userId) {
     try {
         const doc = await recomputeStats(userId);

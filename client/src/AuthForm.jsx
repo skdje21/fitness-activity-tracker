@@ -4,7 +4,6 @@ import Icon from './components/Icon';
 
 
 function AuthForm({ onAuth }) {
-    // mode: 'login' | 'register' | 'forgot' | 'reset'
     const [mode, setMode] = useState('login');
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -55,7 +54,6 @@ function AuthForm({ onAuth }) {
             return;
         }
 
-        // login / register
         if (!email || !password) { setError('Введите email и пароль'); return; }
         if (mode === 'register' && !name.trim()) { setError('Введите имя'); return; }
         if (password.length < 6) { setError('Пароль должен быть не короче 6 символов'); return; }
@@ -87,7 +85,7 @@ function AuthForm({ onAuth }) {
                     <h2>{titles[mode]}</h2>
                     <p className="auth-sub">Трекер физической активности</p>
                     <form onSubmit={handleSubmit} className="auth-form">
-                        {/* Имя — только при регистрации */}
+                        {}
                         {mode === 'register' && (
                             <div className="field">
                                 <label>Имя</label>
@@ -101,7 +99,7 @@ function AuthForm({ onAuth }) {
                             </div>
                         )}
 
-                        {/* Email — всегда кроме reset (там фиксирован) */}
+                        {}
                         {mode !== 'reset' && (
                             <div className="field">
                                 <label>Email</label>
@@ -114,7 +112,7 @@ function AuthForm({ onAuth }) {
                             </div>
                         )}
 
-                        {/* Пароль — login / register */}
+                        {}
                         {(mode === 'login' || mode === 'register') && (
                             <div className="field">
                                 <label>Пароль</label>
@@ -127,14 +125,14 @@ function AuthForm({ onAuth }) {
                             </div>
                         )}
 
-                        {/* Forgot: подсказка */}
+                        {}
                         {mode === 'forgot' && (
                             <p className="subtitle" style={{ margin: '0 0 8px' }}>
                                 Введите email, на который зарегистрирован аккаунт. Код подтверждения будет отправлен.
                             </p>
                         )}
 
-                        {/* Reset: код + новый пароль */}
+                        {}
                         {mode === 'reset' && (
                             <>
                                 <p className="subtitle" style={{ margin: '0 0 8px' }}>
@@ -176,7 +174,7 @@ function AuthForm({ onAuth }) {
                         </button>
                     </form>
 
-                    {/* Нижние ссылки */}
+                    {}
                     <div className="auth-bottom">
                         {(mode === 'login' || mode === 'register') && (
                             <p className="auth-switch">

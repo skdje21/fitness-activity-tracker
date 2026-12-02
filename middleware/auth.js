@@ -23,8 +23,6 @@ async function authMiddleware(req, res, next) {
             return res.status(401).json({ error: 'Токен отозван (logout)' });
         }
 
-        // Роль и бан читаем из БД, а не из токена: тогда блокировка и смена роли
-        // действуют сразу, не дожидаясь истечения старого токена.
         const user = await User.findByPk(decoded.id, {
             attributes: ['id', 'role', 'isBlocked'],
         });

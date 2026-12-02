@@ -4,15 +4,10 @@ function nf(n) { return Number(n || 0).toLocaleString('ru-RU'); }
 
 const UNITS = { steps: 'шаг.', calories: 'ккал', minutes: 'мин', count: 'рег.' };
 
-/* ============================================================
-   SeriesChart — SVG столбчатый график с подсказкой
-   ============================================================ */
 export function SeriesChart({ data, metric, range, unit }) {
     const [hover, setHover] = useState(null);
     if (!data || data.length === 0) return <p className="subtitle">Нет данных за период</p>;
 
-    // Сверху оставляем больше воздуха, чем снизу: туда всплывает подсказка
-    // Подписи оси Y вынесены внутрь области графика, поэтому боковые поля минимальны
     const W = 700, H = 180, PX = 10, PY_TOP = 34, PY_BOT = 22;
     const plotW = W - PX * 2, plotH = H - PY_TOP - PY_BOT;
     const vals = data.map(d => d[metric] || 0);
@@ -36,7 +31,7 @@ export function SeriesChart({ data, metric, range, unit }) {
                     return (
                         <g key={f}>
                             <line x1={PX} y1={y} x2={W - PX} y2={y} className="chart-grid-line" />
-                            {/* Значение подписано над своей линией, слева — так ось не съедает ширину */}
+                            {}
                             {f > 0 && (
                                 <text x={PX} y={y - 5} textAnchor="start" className="chart-axis">{nf(Math.round(maxVal * f))}</text>
                             )}
@@ -67,8 +62,6 @@ export function SeriesChart({ data, metric, range, unit }) {
                 })}
 
                 {hover && (() => {
-                    // Держим подсказку внутри области графика: у максимального столбца
-                    // она иначе уезжает за верхний край, у крайних — за боковые
                     const TW = 140, TH = 26;
                     const tx = Math.min(W - TW / 2 - 2, Math.max(TW / 2 + 2, hover.x));
                     const ty = Math.max(2, hover.y - TH - 10);
@@ -84,9 +77,6 @@ export function SeriesChart({ data, metric, range, unit }) {
     );
 }
 
-/* ============================================================
-   DonutChart — SVG кольцевая диаграмма
-   ============================================================ */
 export function DonutChart({ data, colors, centerLabel = 'шагов' }) {
     const [hover, setHover] = useState(null);
     const total = data.reduce((s, d) => s + (d.totalSteps || 0), 0);

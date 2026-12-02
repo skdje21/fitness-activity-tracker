@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 
-// Вложенная схема: разбивка по типу за день (embedded document)
 const dayTypeBreakdownSchema = new mongoose.Schema({
     type:     { type: String, required: true },
     steps:    { type: Number, default: 0 },
@@ -16,7 +15,6 @@ const dailyStatSchema = new mongoose.Schema({
     calories: { type: Number, default: 0 },
     minutes:  { type: Number, default: 0 },
 
-    // Массив вложенных документов: детализация по типам за день
     byType: [dayTypeBreakdownSchema],
 }, { timestamps: true });
 

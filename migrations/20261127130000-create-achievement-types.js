@@ -1,11 +1,7 @@
 'use strict';
 
-/** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    // Каталог достижений — справочник в PostgreSQL. Хранит не только текст
-    // (название, категория, описание), но и само правило выдачи:
-    // метрику и порог. Благодаря этому правила — это данные, а не код.
     await queryInterface.createTable('AchievementTypes', {
       code: {
         type: Sequelize.STRING(50),
@@ -13,8 +9,8 @@ module.exports = {
         allowNull: false,
       },
       title:       { type: Sequelize.STRING(100), allowNull: false },
-      category:    { type: Sequelize.STRING(20),  allowNull: false }, // steps | calories | streak | type
-      metric:      { type: Sequelize.STRING(30),  allowNull: false }, // sessions | steps | calories | maxStepsPerDay | longestStreak | typeCount
+      category:    { type: Sequelize.STRING(20),  allowNull: false },
+      metric:      { type: Sequelize.STRING(30),  allowNull: false },
       threshold:   { type: Sequelize.INTEGER,     allowNull: false },
       description: { type: Sequelize.STRING(200), allowNull: true },
       sortOrder:   { type: Sequelize.INTEGER,     allowNull: false, defaultValue: 0 },

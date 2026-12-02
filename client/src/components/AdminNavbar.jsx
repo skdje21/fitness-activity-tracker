@@ -1,6 +1,5 @@
 import Icon from './Icon';
 
-// Шапка админ-режима: никаких пользовательских разделов — только бренд и выход.
 export default function AdminNavbar({ onLogout, email }) {
     return (
         <header className="navbar admin-navbar">

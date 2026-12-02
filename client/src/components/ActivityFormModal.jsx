@@ -4,7 +4,6 @@ import Select from './Select';
 import { ACTIVITY_TYPES } from '../constants/activityTypes';
 import { fetchActivityTypes } from '../api';
 
-// Сегодняшняя дата в формате ГГГГ-ММ-ДД по локальному времени
 function todayISO() {
     const d = new Date();
     const pad = (n) => String(n).padStart(2, '0');
@@ -13,8 +12,6 @@ function todayISO() {
 
 export default function ActivityFormModal({ initial, onClose, onSubmit }) {
     const editing = !!initial;
-    // Список типов берём из справочника в БД; константа — запасной вариант,
-    // если запрос не прошёл.
     const [types, setTypes] = useState(ACTIVITY_TYPES);
     const [date, setDate] = useState(initial ? initial.date : '');
     const [type, setType] = useState(initial ? initial.type : ACTIVITY_TYPES[0]);
@@ -23,7 +20,7 @@ export default function ActivityFormModal({ initial, onClose, onSubmit }) {
         let alive = true;
         fetchActivityTypes()
             .then((r) => { if (alive && Array.isArray(r.data.data) && r.data.data.length) setTypes(r.data.data); })
-            .catch(() => { /* оставляем запасной список */ });
+            .catch(() => { });
         return () => { alive = false; };
     }, []);
     const [steps, setSteps] = useState(initial ? String(initial.steps) : '');

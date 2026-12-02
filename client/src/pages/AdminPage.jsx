@@ -21,7 +21,6 @@ const TABS = [
     { key: 'logs', label: 'Журнал', icon: 'clock' },
 ];
 
-// Скачивание blob-ответа как файла (переиспользуется для всех CSV-выгрузок).
 async function downloadBlob(promise, filename, onNotice) {
     try {
         const res = await promise;
@@ -36,7 +35,6 @@ async function downloadBlob(promise, filename, onNotice) {
     }
 }
 
-// Человекочитаемое описание действия админа для журнала.
 const LOG_ACTIONS = {
     block: { label: 'Блокировка', cls: 'chip-danger' },
     unblock: { label: 'Разблокировка', cls: 'chip-ok' },
@@ -69,10 +67,6 @@ function fmtDateTime(raw) {
     return d.toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-/* ============================================================
-   Скелетоны загрузки: повторяют форму будущего содержимого,
-   поэтому при появлении данных вёрстка не прыгает.
-   ============================================================ */
 function TableSkeleton({ rows = 6 }) {
     return (
         <div className="skeleton-rows" aria-busy="true" aria-label="Загрузка данных">
@@ -144,9 +138,6 @@ export default function AdminPage({ me }) {
     );
 }
 
-/* ============================================================
-   Вкладка 1 — Обзор платформы
-   ============================================================ */
 function OverviewTab({ onNotice }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState(false);
@@ -160,7 +151,6 @@ function OverviewTab({ onNotice }) {
         return () => { alive = false; };
     }, []);
 
-    // Онлайн в реальном времени через Socket.IO
     useEffect(() => {
         const token = localStorage.getItem('token');
         if (!token) return;
@@ -244,9 +234,6 @@ function OverviewTab({ onNotice }) {
     );
 }
 
-/* ============================================================
-   Вкладка 2 — Управление пользователями
-   ============================================================ */
 function UsersTab({ me, onNotice }) {
     const [rows, setRows] = useState([]);
     const [total, setTotal] = useState(0);
@@ -274,7 +261,6 @@ function UsersTab({ me, onNotice }) {
     useEffect(() => {
         const t = setTimeout(() => load(1), 350);
         return () => clearTimeout(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [search, sort]);
 
     async function act(fn, okMsg) {
@@ -467,9 +453,6 @@ function UsersTab({ me, onNotice }) {
     );
 }
 
-/* ============================================================
-   Карточка пользователя (модальное окно)
-   ============================================================ */
 function UserDetailModal({ id, onClose }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState(false);
@@ -590,9 +573,6 @@ function UserDetailModal({ id, onClose }) {
     );
 }
 
-/* ============================================================
-   Вкладка 3 — Модерация активностей (анти-чит)
-   ============================================================ */
 function ActivitiesTab({ onNotice }) {
     const [rows, setRows] = useState([]);
     const [total, setTotal] = useState(0);
@@ -622,7 +602,6 @@ function ActivitiesTab({ onNotice }) {
     useEffect(() => {
         const t = setTimeout(() => load(1), 350);
         return () => clearTimeout(t);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [type, minSteps]);
 
     async function remove(a) {
@@ -779,9 +758,6 @@ function ActivitiesTab({ onNotice }) {
     );
 }
 
-/* ============================================================
-   Вкладка 4 — Журнал действий администраторов
-   ============================================================ */
 function LogsTab({ onNotice }) {
     const [rows, setRows] = useState([]);
     const [total, setTotal] = useState(0);

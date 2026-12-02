@@ -1,93 +1,80 @@
-/* ============================================================================
-   ТРЕКЕР АКТИВНОСТИ — дизайн-система
-   ----------------------------------------------------------------------------
-   Принципы:
-   • Иерархия строится типографикой и воздухом, рамки — крайняя мера (hairline 1px).
-   • Акцент (--primary) только там, где требуется действие или достигнут результат.
-   • Все числа — моноширинным Geist Mono с табличными цифрами: разряды выровнены.
-   • Mobile-first: базовые правила — телефон, медиазапросы только на расширение.
-   • Брейкпоинты ровно три: база (<720), --bp-md 720, --bp-lg 1040.
-   ========================================================================== */
 
-/* ============================================================================
-   1. ТОКЕНЫ
-   ========================================================================== */
+
+
 :root {
-    /* ---- Шрифты ---- */
+    
     --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-    /* Geist Mono — только там, где содержимое чисто числовое (кириллицы в нём нет).
-       Manrope в стеке — страховка на случай кириллического символа. */
+    
     --font-num: 'Geist Mono', 'Manrope', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* ---- Типографическая шкала (не произвольные размеры) ---- */
-    --t-2xs: 11px;   /* микроподписи, uppercase-метки */
-    --t-xs:  12px;   /* вторичные подписи, даты */
-    --t-sm:  13px;   /* плотный текст таблиц */
-    --t-md:  15px;   /* основной текст */
-    --t-lg:  17px;   /* заголовки карточек */
-    --t-xl:  21px;   /* числа второго уровня */
-    --t-2xl: 28px;   /* заголовок раздела, крупные числа */
-    --t-3xl: 40px;   /* главный показатель экрана */
+    
+    --t-2xs: 11px;   
+    --t-xs:  12px;   
+    --t-sm:  13px;   
+    --t-md:  15px;   
+    --t-lg:  17px;   
+    --t-xl:  21px;   
+    --t-2xl: 28px;   
+    --t-3xl: 40px;   
 
-    /* ---- Шкала поверхностей: 5 ступеней нейтрального тёмного.
-       Зелёный живёт не в фоне, а в данных: числах, целях, активных состояниях ---- */
+    
     --bg:        #0A0A0C;
-    --surface-1: #101013;   /* подложка под списками/лентой */
-    --card:      #141417;   /* карточка */
-    --card-2:    #1B1B20;   /* поле ввода, вложенный блок */
-    --elevated:  #24242A;   /* hover / активное состояние */
+    --surface-1: #101013;   
+    --card:      #141417;   
+    --card-2:    #1B1B20;   
+    --elevated:  #24242A;   
 
-    /* ---- Текст: три уровня, все ≥4.5:1 на --card ---- */
-    --text:    #F4F4F5;   /* 17.0:1 */
-    --text-2:  #C9C9D0;   /* 10.6:1 — вторичный текст, читаемый */
-    --muted:   #9A9AA3;   /*  6.6:1 — подписи */
-    --muted-2: #868690;   /*  5.0:1 — минимум для текста, иконки, прочерки */
+    
+    --text:    #F4F4F5;   
+    --text-2:  #C9C9D0;   
+    --muted:   #9A9AA3;   
+    --muted-2: #868690;   
 
-    /* ---- Акцент бренда ---- */
+    
     --primary:       #4ADE6A;
     --primary-hover: #65E683;
-    --primary-deep:  #2E9D52;   /* приглушённая зелень: столбцы графика, заливки */
+    --primary-deep:  #2E9D52;   
     --primary-dim:   rgba(74, 222, 106, 0.14);
     --primary-soft:  rgba(74, 222, 106, 0.07);
     --primary-line:  rgba(74, 222, 106, 0.24);
-    --on-primary:    #06240F;   /* тёмный текст на акценте: контраст 12.4:1 */
+    --on-primary:    #06240F;   
 
-    /* ---- Семантика: намеренно не совпадает с цветом бренда ---- */
-    --success: #2FD3A0;   /* состояние «в норме / активен» */
-    --warn:    #F0A92B;   /* предупреждение, калории, аномалии */
-    --danger:  #F2555A;   /* ошибка, удаление, блокировка */
-    --info:    #5B9DF9;   /* нейтральная информация */
-    --gold:    #E8B341;   /* достижения — отдельная «награда», не акцент */
+    
+    --success: #2FD3A0;   
+    --warn:    #F0A92B;   
+    --danger:  #F2555A;   
+    --info:    #5B9DF9;   
+    --gold:    #E8B341;   
 
-    /* ---- Границы: волосяные и нейтральные. Зелёная рамка — только у акцентных плиток ---- */
+    
     --border:        rgba(255, 255, 255, 0.07);
     --border-strong: rgba(255, 255, 255, 0.13);
     --focus:         #7FE69A;
 
-    /* ---- Радиусы: три ступени по размеру элемента, не один на всё ---- */
-    --radius-xs:   6px;    /* чипы, мелкие бейджи */
-    --radius-sm:  10px;    /* поля, кнопки-иконки */
-    --radius:     14px;    /* вложенные блоки */
-    --radius-lg:  18px;    /* карточки */
+    
+    --radius-xs:   6px;    
+    --radius-sm:  10px;    
+    --radius:     14px;    
+    --radius-lg:  18px;    
     --radius-pill: 999px;
 
-    /* ---- Глубина: одна рабочая тень + одна для всплывающих слоёв ---- */
+    
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
     --shadow-pop: 0 16px 48px -12px rgba(0, 0, 0, 0.8), 0 2px 8px rgba(0, 0, 0, 0.4);
-    --glow: 0 2px 10px -4px rgba(74, 222, 106, 0.3);   /* едва уловимое, не ореол */
+    --glow: 0 2px 10px -4px rgba(74, 222, 106, 0.3);   
 
-    /* ---- Графики: столбцы зелёные по умолчанию, под курсором — ярче ---- */
+    
     --chart-bar:  var(--primary-deep);
     --chart-grid: rgba(255, 255, 255, 0.06);
     --chart-text: #868690;
 
-    /* ---- Движение: коротко и только на том, что реально меняется ---- */
+    
     --dur-fast: 120ms;
     --dur:      160ms;
     --dur-slow: 200ms;
     --ease: cubic-bezier(0.2, 0, 0.1, 1);
 
-    /* ---- Ритм ---- */
+    
     --gap:       12px;
     --gap-lg:    16px;
     --pad-card:  16px;
@@ -99,9 +86,7 @@
     :root { --gap: 14px; --gap-lg: 20px; --pad-card: 22px; }
 }
 
-/* ============================================================================
-   2. МАКЕТ
-   ========================================================================== */
+
 .app {
     max-width: 1080px;
     margin: 0 auto;
@@ -110,7 +95,7 @@
     padding-right: max(14px, env(safe-area-inset-right));
 }
 
-/* В режиме администратора нижней панели нет — запас снизу не нужен */
+
 .admin-mode.app { padding-bottom: 40px; }
 
 .page {
@@ -120,7 +105,7 @@
     animation: fadeIn var(--dur-slow) var(--ease) both;
 }
 
-/* ---- Заголовок раздела ---- */
+
 .page-head {
     display: flex;
     align-items: flex-start;
@@ -150,7 +135,7 @@
     margin-top: 8px;
 }
 
-/* ---- Иконки: выравнивание по базовой линии текста ---- */
+
 .icon { display: inline-block; vertical-align: -0.125em; flex-shrink: 0; }
 .nav-icon,
 .ach-icon, .ach-card-icon,
@@ -174,7 +159,7 @@
 .modal-icon-danger { color: var(--danger); }
 .goal-done { color: var(--primary); }
 
-/* Старая шапка (оставлена на случай использования) */
+
 .header { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
 .header h1 { font-size: var(--t-2xl); letter-spacing: -0.035em; }
 .logo, .auth-logo {
@@ -190,10 +175,7 @@
     color: var(--primary);
 }
 
-/* ============================================================================
-   3. НАВИГАЦИЯ
-   База — нижняя панель на телефоне. С 720px превращается в верхнюю шапку.
-   ========================================================================== */
+
 .navbar {
     position: fixed;
     left: 10px;
@@ -230,7 +212,7 @@
     justify-content: center;
     gap: 3px;
     flex: 1;
-    min-height: 48px;          /* цель нажатия ≥44px */
+    min-height: 48px;          
     padding: 6px 4px 8px;
     border-radius: var(--radius);
     text-decoration: none;
@@ -244,7 +226,7 @@
 .nav-link:active { background: var(--card-2); }
 .nav-link.active { color: var(--primary); }
 
-/* Активный пункт на телефоне помечен точкой-акцентом, а не заливкой всего пункта */
+
 .nav-link.active::after {
     content: '';
     position: absolute;
@@ -257,7 +239,7 @@
 
 .nav-label { font-size: var(--t-2xs); }
 
-/* ---- Шапка админ-режима: всегда сверху, даже на телефоне ---- */
+
 .admin-mode .navbar {
     position: sticky;
     top: 8px;
@@ -270,7 +252,7 @@
     justify-content: flex-start;
     border-radius: var(--radius);
 }
-/* Бейдж администратора прижат к правому краю, рядом с «Выйти», а не по центру */
+
 .admin-navbar-badge {
     margin-left: auto;
     margin-right: 10px;
@@ -281,7 +263,7 @@
 }
 .admin-navbar-badge .icon { color: var(--primary); }
 
-/* На узком экране в шапке админки остаётся только значок роли */
+
 @media (max-width: 519px) {
     .admin-badge-text { display: none; }
     .admin-navbar-badge { padding: 6px 9px; margin-right: 8px; }
@@ -289,31 +271,27 @@
 .admin-mode .navbar-brand { display: flex; align-items: center; min-width: 0; }
 .admin-mode .navbar .logout-btn { display: inline-flex; flex-shrink: 0; }
 
-/* Логотип: акцентный цвет, капс, разрядка. Сам текст и есть знак — точки нет */
+
 .navbar-title {
     display: inline-flex;
     align-items: center;
     font-weight: 800;
     font-size: 15px;
     line-height: 1;
-    letter-spacing: 0.11em;   /* на ~8% плотнее: на крупном кегле буквы не расползаются */
+    letter-spacing: 0.11em;   
     text-transform: uppercase;
     white-space: nowrap;
     color: var(--primary);
 }
 
-/* На самых узких экранах логотип в шапке админки поджимается, чтобы
-   поместиться рядом с бейджем роли и кнопкой выхода */
+
 @media (max-width: 400px) {
     .navbar-title { font-size: 13px; letter-spacing: 0.074em; }
 }
 
-/* ============================================================================
-   4. КАРТОЧКИ
-   ========================================================================== */
+
 .card {
-    /* Обычная карточка — ровная тёмная поверхность без зелёной подложки.
-       Зелёный градиент есть только у ключевых плиток (.dash-card.filled, .stat-card). */
+    
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -334,8 +312,7 @@
     letter-spacing: -0.015em;
 }
 
-/* Шапка карточки переносится: на телефоне заголовок и набор действий
-   не обязаны помещаться в одну строку — иначе кнопки уезжают за край */
+
 .card-head {
     display: flex;
     align-items: center;
@@ -358,21 +335,19 @@
     box-shadow: inset 2px 0 0 var(--primary), var(--shadow);
 }
 
-/* Сетка из двух карточек: на телефоне — одна колонка */
+
 .dash-grid {
     display: grid;
     grid-template-columns: 1fr;
     gap: var(--gap);
 }
 
-/* ============================================================================
-   5. КНОПКИ
-   ========================================================================== */
+
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;                 /* цель нажатия на телефоне */
+    min-height: 44px;                 
     padding: 0 20px;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
@@ -386,7 +361,7 @@
                 color var(--dur-fast) var(--ease),
                 opacity var(--dur-fast) var(--ease);
 }
-/* Состояние нажатия обязательно — на телефоне это единственная обратная связь */
+
 .btn:active { background-color: var(--elevated); }
 
 .btn-primary {
@@ -421,7 +396,7 @@
     .btn-danger:hover { background: rgba(242, 85, 90, 0.14); border-color: var(--danger); }
 }
 
-/* ---- Кнопка-иконка ---- */
+
 .icon-btn {
     position: relative;
     display: inline-flex;
@@ -436,7 +411,7 @@
     cursor: pointer;
     transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
-/* Невидимое расширение зоны нажатия до 44×44 */
+
 .icon-btn::after { content: ''; position: absolute; inset: -4px; }
 .icon-btn + .icon-btn { margin-left: 2px; }
 .icon-btn:active { background: var(--elevated); color: var(--text); }
@@ -447,7 +422,7 @@
     .icon-btn.danger:hover { background: rgba(242, 85, 90, 0.14); color: var(--danger); }
 }
 
-/* ---- Текстовая ссылка-кнопка ---- */
+
 .auth-link {
     display: inline-flex;
     align-items: center;
@@ -466,10 +441,7 @@
 .auth-link-muted { color: var(--muted); font-weight: 500; }
 .auth-link-muted:hover { color: var(--text); }
 
-/* ============================================================================
-   6. ПЕРЕКЛЮЧАТЕЛИ: период, метрика, вкладки админки
-   Горизонтальная лента с затуханием по краям вместо переноса на две строки.
-   ========================================================================== */
+
 .range-btns,
 .metric-toggle,
 .admin-tabs {
@@ -484,7 +456,7 @@
 .metric-toggle::-webkit-scrollbar,
 .admin-tabs::-webkit-scrollbar { display: none; }
 
-/* Затухание по краям — только там, где лента реально может не поместиться */
+
 @media (max-width: 719px) {
     .range-btns, .admin-tabs {
         -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
@@ -516,7 +488,7 @@
 .range-btn { position: relative; }
 .range-btn::after { inset: -5px; }
 
-/* Активный период — единственное место акцента в этом блоке */
+
 .range-btn.active {
     background: var(--primary-dim);
     color: var(--primary);
@@ -535,9 +507,7 @@
 
 .metric-toggle { margin-bottom: 14px; }
 
-/* ============================================================================
-   7. ФОРМЫ
-   ========================================================================== */
+
 .form {
     display: grid;
     grid-template-columns: 1fr;
@@ -572,7 +542,7 @@
     padding: 0 14px;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    font-size: 16px;                  /* 16px, иначе iOS Safari зумит страницу */
+    font-size: 16px;                  
     background: var(--card-2);
     color: var(--text);
     outline: none;
@@ -582,7 +552,7 @@
 .field input::placeholder,
 .search input::placeholder { color: var(--muted-2); }
 
-/* Числовые поля — моноширинные табличные цифры */
+
 .field input[type="number"],
 .dash-goals-edit input,
 .profile-edit-field input[type="number"] {
@@ -590,13 +560,12 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
 }
-/* Поле даты остаётся на основном шрифте: в моно браузер растягивает
-   разделители сегментов и дата читается как «21 . 11 . 2026» */
+
 .field input[type="date"] {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
 }
-/* Иконка календаря — под тёмную тему и зелёный акцент */
+
 input[type="date"]::-webkit-calendar-picker-indicator {
     filter: invert(68%) sepia(38%) saturate(640%) hue-rotate(82deg) brightness(95%);
     opacity: 0.65;
@@ -607,7 +576,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 
-/* Служебные стрелки числовых полей не нужны: значения вводят с клавиатуры */
+
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -627,10 +596,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 .search input:focus-visible,
 .controls select:focus-visible { outline-offset: 0; }
 
-/* ---- Выпадающие списки ----
-   Закрытый контрол полностью наш: своя зелёная стрелка, свой фон и радиус.
-   Раскрытый список рисует операционная система; единственное, что ей можно
-   задать кросс-браузерно, — фон и цвет самих пунктов (ниже). */
+
 .field select,
 .controls select,
 .profile-edit-field select {
@@ -649,10 +615,7 @@ select optgroup {
 }
 select option:checked { background-color: #24242A; }
 
-/* ---- Свой выпадающий список (components/Select.jsx) ----
-   Нативный <select> заменён, потому что его раскрытый список рисует
-   операционная система: там системная синяя подсветка и свой фон,
-   на которые CSS не влияет. Здесь список — обычная разметка. */
+
 .select { position: relative; width: 100%; min-width: 0; }
 
 .select-trigger {
@@ -667,7 +630,7 @@ select option:checked { background-color: #24242A; }
     border-radius: var(--radius-sm);
     background: var(--card-2);
     color: var(--text);
-    font-size: 16px;            /* 16px, иначе iOS Safari зумит страницу */
+    font-size: 16px;            
     text-align: left;
     cursor: pointer;
     transition: border-color var(--dur-fast) var(--ease),
@@ -715,7 +678,7 @@ select option:checked { background-color: #24242A; }
     box-shadow: var(--shadow-pop);
     animation: selectIn var(--dur-fast) var(--ease);
 }
-/* Снизу не хватило места — список раскрывается вверх */
+
 .select--up .select-list { top: auto; bottom: calc(100% + 6px); }
 
 .select-option {
@@ -732,10 +695,9 @@ select option:checked { background-color: #24242A; }
 }
 .select-option-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Пункт под курсором или кареткой — один и тот же стиль:
-   мышь и клавиатура не спорят за подсветку */
+
 .select-option[data-active="true"] { background: var(--card-2); color: var(--text); }
-/* Выбранный помечен цветом и галочкой, а не системной заливкой */
+
 .select-option[aria-selected="true"] { color: var(--primary); font-weight: 600; }
 
 @keyframes selectIn { from { opacity: 0; transform: translateY(-4px); } }
@@ -750,7 +712,7 @@ select option:checked { background-color: #24242A; }
     gap: 10px;
 }
 
-/* ---- Форма целей ---- */
+
 .goals-form {
     display: grid;
     grid-template-columns: 1fr;
@@ -758,7 +720,7 @@ select option:checked { background-color: #24242A; }
     align-items: end;
 }
 
-/* ---- Inline-валидация ---- */
+
 .field-error {
     font-size: var(--t-xs);
     color: var(--danger);
@@ -769,7 +731,7 @@ select option:checked { background-color: #24242A; }
     background: rgba(242, 85, 90, 0.06) !important;
 }
 
-/* ---- Панель фильтров ---- */
+
 .controls {
     display: flex;
     flex-direction: column;
@@ -778,9 +740,7 @@ select option:checked { background-color: #24242A; }
     margin-bottom: var(--gap-lg);
 }
 
-/* .controls на телефоне — колонка, а в колоночном флексе flex-basis задаёт
-   ВЫСОТУ. Поэтому здесь basis не ставим: иначе блок поиска растягивается
-   по вертикали и иконка уезжает в середину пустоты. */
+
 .search { position: relative; flex: none; width: 100%; min-width: 0; }
 .search-icon {
     position: absolute;
@@ -791,9 +751,7 @@ select option:checked { background-color: #24242A; }
 }
 .search input { padding-left: 42px; border-radius: var(--radius-pill); }
 
-/* ============================================================================
-   8. ТАБЛИЦЫ — плотность данных и выровненные разряды
-   ========================================================================== */
+
 .table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -835,7 +793,7 @@ select option:checked { background-color: #24242A; }
     .table tbody tr:hover { background: rgba(255, 255, 255, 0.022); }
 }
 
-/* Числа: моно + табличные цифры, выравнивание по разрядам */
+
 .table .num,
 .num {
     text-align: right;
@@ -851,16 +809,15 @@ select option:checked { background-color: #24242A; }
 .actions { text-align: right; white-space: nowrap; }
 .cell-empty { color: var(--muted-2); }
 
-/* Кликабельная строка */
+
 .row-clickable { cursor: pointer; }
 .row-clickable:active { background: var(--card-2); }
 
-/* Подозрительные записи в модерации — тонкая янтарная метка слева, а не заливка */
+
 .row-suspicious td { background: rgba(240, 169, 43, 0.05); }
 .row-suspicious td:first-child { box-shadow: inset 2px 0 0 var(--warn); }
 
-/* ---- Компактная таблица (последние активности на дашборде) ----
-   На телефоне строка перестраивается в две строки: дата+тип, затем числа. */
+
 .table-compact td { padding: 10px 10px; }
 @media (max-width: 719px) {
     .table-compact tbody tr {
@@ -879,18 +836,14 @@ select option:checked { background-color: #24242A; }
     .table-compact td:nth-child(4) { grid-column: 2; order: 2; font-size: var(--t-xs); color: var(--muted); }
 }
 
-/* ---- Таблица → карточки на телефоне ----
-   Горизонтальная прокрутка таблицы на узком экране — плохое решение: данные
-   уезжают из поля зрения. Строка перестраивается в карточку, где каждое поле
-   подписано через data-label. Блок намеренно написан через max-width: это
-   не отдельный брейкпоинт макета, а обратное превращение таблицы. */
+
 @media (max-width: 719px) {
     .table-cards,
     .table-cards tbody,
     .table-cards tr,
     .table-cards td { display: block; width: 100%; }
 
-    /* Шапка не нужна — её роль берут на себя подписи полей */
+    
     .table-cards thead {
         position: absolute;
         width: 1px; height: 1px;
@@ -920,7 +873,7 @@ select option:checked { background-color: #24242A; }
         min-height: 28px;
     }
 
-    /* Подпись поля слева, значение справа */
+    
     .table-cards td[data-label]::before {
         content: attr(data-label);
         flex: 0 0 auto;
@@ -931,7 +884,7 @@ select option:checked { background-color: #24242A; }
         color: var(--muted-2);
     }
 
-    /* Первая ячейка — заголовок карточки, подпись ей не нужна */
+    
     .table-cards td:first-child {
         padding: 0 0 10px;
         margin-bottom: 4px;
@@ -941,7 +894,7 @@ select option:checked { background-color: #24242A; }
         color: var(--text);
     }
 
-    /* Действия — отдельной полосой внизу карточки */
+    
     .table-cards td.actions {
         justify-content: flex-end;
         gap: 4px;
@@ -954,15 +907,13 @@ select option:checked { background-color: #24242A; }
 
     .table-cards td.num { justify-content: space-between; }
 
-    /* Аномальная запись: вместо полосы слева — янтарная рамка всей карточки */
+    
     .table-cards tr.row-suspicious { border-color: rgba(240, 169, 43, 0.45); }
     .table-cards tr.row-suspicious td,
     .table-cards tr.row-suspicious td:first-child { background: none; box-shadow: none; }
 }
 
-/* ============================================================================
-   9. БЕЙДЖИ И ЧИПЫ
-   ========================================================================== */
+
 .badge {
     display: inline-block;
     padding: 3px 8px;
@@ -990,7 +941,7 @@ select option:checked { background-color: #24242A; }
     color: var(--muted);
     white-space: nowrap;
 }
-/* Роль администратора — жёлтый, состояние «активен» — обычный зелёный */
+
 .chip-admin  { background: rgba(232, 179, 65, 0.12);        border-color: rgba(232,179,65,.30);  color: var(--gold); }
 .chip-ok     { background: var(--primary-dim);              border-color: var(--primary-line);   color: var(--primary); }
 .chip-danger { background: rgba(242, 85, 90, 0.10);         border-color: rgba(242,85,90,.26);   color: var(--danger); }
@@ -1013,10 +964,7 @@ select option:checked { background-color: #24242A; }
 .admin-badge .icon { color: var(--muted); }
 .admin-badge-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* ============================================================================
-   10. ДАШБОРД — сводные показатели
-   Первая плитка — главный показатель (во всю ширину), две другие — парой.
-   ========================================================================== */
+
 .dash-cards {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1035,7 +983,7 @@ select option:checked { background-color: #24242A; }
     box-shadow: var(--shadow);
     transition: border-color var(--dur) var(--ease);
 }
-/* Показатель набран — плитка подсвечена зелёным, пустая остаётся спокойной */
+
 .dash-card.filled {
     background:
         linear-gradient(140deg, rgba(74, 222, 106, 0.16), rgba(74, 222, 106, 0.03) 62%),
@@ -1049,17 +997,15 @@ select option:checked { background-color: #24242A; }
     font-size: var(--t-xl);
     font-weight: 500;
     letter-spacing: -0.045em;
-    /* Разделитель разрядов в ru-RU — неразрывный пробел; в моно он занимает
-       полную ширину знака, из-за чего «46 935» разваливается. Поджимаем. */
+    
     word-spacing: -0.3em;
     line-height: 1.05;
     color: var(--muted-2);
 }
-/* Значение есть — число зелёное; нуль остаётся приглушённым */
+
 .dash-card.filled .dash-val { color: var(--primary); }
 
-/* На телефоне первая плитка идёт во всю ширину, поэтому её число крупнее.
-   С 720px все три плитки равны — и числа в них тоже одного размера. */
+
 .dash-cards > :first-child .dash-val { font-size: var(--t-3xl); }
 
 .dash-lbl {
@@ -1070,7 +1016,7 @@ select option:checked { background-color: #24242A; }
     color: var(--muted);
 }
 
-/* ---- Дневные цели ---- */
+
 .dash-goals-head {
     display: flex;
     align-items: center;
@@ -1117,7 +1063,7 @@ select option:checked { background-color: #24242A; }
     transition: width 420ms var(--ease);
 }
 
-/* ---- Достижения: компактные бейджи ---- */
+
 .ach-list {
     display: flex;
     flex-wrap: wrap;
@@ -1139,7 +1085,7 @@ select option:checked { background-color: #24242A; }
 }
 .ach-title { font-weight: 600; color: var(--gold); }
 
-/* ---- Достижения: сетка карточек (профиль) ---- */
+
 .ach-hint { margin: 0 0 14px; }
 .ach-grid {
     display: grid;
@@ -1194,7 +1140,7 @@ select option:checked { background-color: #24242A; }
 .ach-star:hover { color: var(--gold); }
 .ach-star.active { color: var(--gold); }
 
-/* ---- Распределение по типам ---- */
+
 .type-section {
     display: flex;
     flex-direction: column;
@@ -1230,15 +1176,11 @@ select option:checked { background-color: #24242A; }
     white-space: nowrap;
 }
 
-/* ============================================================================
-   11. ГРАФИКИ (SVG)
-   ========================================================================== */
+
 .series-chart-wrap { width: 100%; }
 .series-chart-svg { width: 100%; height: auto; display: block; overflow: visible; }
 
-/* Подписи осей. Размер задан в единицах viewBox и масштабируется вместе с SVG,
-   поэтому он компенсируется по ширинам: цель — ~9–12 CSS-px на любом экране.
-   Это настройка текста внутри SVG, а не ещё один брейкпоинт макета. */
+
 .chart-axis,
 .chart-label {
     font-family: var(--font-num);
@@ -1246,7 +1188,7 @@ select option:checked { background-color: #24242A; }
     fill: var(--chart-text);
     letter-spacing: -0.02em;
 }
-/* Значение над точкой на графике веса — читается как данные, а не как ось */
+
 .chart-label { fill: var(--text-2); }
 
 .chart-grid-line { stroke: var(--chart-grid); stroke-width: 1; }
@@ -1266,7 +1208,7 @@ select option:checked { background-color: #24242A; }
     .chart-axis, .chart-label, .chart-tip-text { font-size: 14px; }
 }
 
-/* ---- Кольцевая диаграмма ---- */
+
 .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
 .donut-svg { width: 148px; height: 148px; }
 .donut-center-val {
@@ -1286,13 +1228,11 @@ select option:checked { background-color: #24242A; }
 .donut-leg-item.active { background: var(--card-2); }
 .donut-leg-val { margin-left: auto; color: var(--muted); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
-/* ---- Линейный график веса ---- */
+
 .weight-chart-wrap { width: 100%; margin-top: 8px; }
 .weight-chart-svg { width: 100%; height: auto; display: block; }
 
-/* ============================================================================
-   12. ЛЕНТА СОБЫТИЙ
-   ========================================================================== */
+
 .feed-status {
     display: flex;
     align-items: center;
@@ -1364,9 +1304,7 @@ select option:checked { background-color: #24242A; }
     flex-shrink: 0;
 }
 
-/* ============================================================================
-   13. РЕЙТИНГ
-   ========================================================================== */
+
 .leaderboard { display: flex; flex-direction: column; }
 .lb-row {
     display: flex;
@@ -1382,7 +1320,7 @@ select option:checked { background-color: #24242A; }
 @media (hover: hover) and (pointer: fine) {
     .lb-row:hover { background: rgba(255, 255, 255, 0.022); }
 }
-/* «Вы» в рейтинге: акцентная полоса слева, без полной заливки строки */
+
 .lb-me {
     background: var(--primary-dim);
     box-shadow: inset 2px 0 0 var(--primary);
@@ -1436,9 +1374,7 @@ select option:checked { background-color: #24242A; }
     white-space: nowrap;
 }
 
-/* ============================================================================
-   14. ПРОФИЛЬ
-   ========================================================================== */
+
 .profile-view { display: flex; flex-direction: column; }
 .profile-row {
     display: flex;
@@ -1459,8 +1395,7 @@ select option:checked { background-color: #24242A; }
     text-align: right;
 }
 
-/* Кнопка выхода в профиле: на телефоне её нет в нижней навигации,
-   поэтому показываем здесь, а на десктопе прячем — там она в шапке. */
+
 .mobile-logout { display: inline-flex; }
 
 .profile-edit-wrap form { display: block; }
@@ -1471,9 +1406,7 @@ select option:checked { background-color: #24242A; }
 }
 .profile-edit-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 
-/* ============================================================================
-   15. АВТОРИЗАЦИЯ
-   ========================================================================== */
+
 .auth-wrap {
     display: flex;
     justify-content: center;
@@ -1522,10 +1455,7 @@ select option:checked { background-color: #24242A; }
 }
 .auth-switch + .auth-switch { margin-top: 6px; }
 
-/* ============================================================================
-   16. МОДАЛЬНЫЕ ОКНА
-   База — выдвижной лист снизу (bottom sheet). С 720px — окно по центру.
-   ========================================================================== */
+
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -1558,7 +1488,7 @@ select option:checked { background-color: #24242A; }
     box-shadow: var(--shadow-pop);
     animation: sheetUp 240ms var(--ease);
 }
-/* Полоска-ручка листа — привычный сигнал «можно закрыть свайпом вниз» */
+
 .modal::before {
     content: '';
     position: sticky;
@@ -1586,7 +1516,7 @@ select option:checked { background-color: #24242A; }
     line-height: 1.5;
 }
 
-/* Кнопки действий закреплены внизу листа и не уезжают при прокрутке */
+
 .modal-actions {
     position: sticky;
     bottom: calc(-18px - env(safe-area-inset-bottom, 0px));
@@ -1604,8 +1534,7 @@ select option:checked { background-color: #24242A; }
 .modal-form h3 { margin-bottom: 18px; }
 .modal-form .form { grid-template-columns: 1fr; row-gap: 4px; }
 
-/* Место под сообщение об ошибке зарезервировано всегда: при появлении текста
-   поле не растёт и соседние поля в строке сетки не съезжают. */
+
 .modal-form .field { position: relative; padding-bottom: 20px; }
 .modal-form .field-error {
     position: absolute;
@@ -1625,13 +1554,11 @@ select option:checked { background-color: #24242A; }
     z-index: 1;
 }
 
-/* ============================================================================
-   17. УВЕДОМЛЕНИЕ (toast)
-   ========================================================================== */
+
 .notice {
     position: fixed;
     left: 50%;
-    bottom: calc(86px + env(safe-area-inset-bottom, 0px));  /* выше нижней навигации */
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));  
     transform: translateX(-50%);
     z-index: 400;
 
@@ -1655,9 +1582,7 @@ select option:checked { background-color: #24242A; }
 }
 .admin-mode .notice { bottom: 24px; }
 
-/* ============================================================================
-   18. СОСТОЯНИЯ: загрузка, пусто, ошибка
-   ========================================================================== */
+
 .loader {
     display: flex;
     flex-direction: column;
@@ -1676,7 +1601,7 @@ select option:checked { background-color: #24242A; }
     animation: spin 0.7s linear infinite;
 }
 
-/* ---- Скелетоны: вместо спиннера там, где известна форма контента ---- */
+
 .skeleton {
     position: relative;
     overflow: hidden;
@@ -1699,7 +1624,7 @@ select option:checked { background-color: #24242A; }
 .skeleton-stack { display: flex; flex-direction: column; gap: 10px; }
 .skeleton-card  { display: flex; flex-direction: column; gap: 10px; box-shadow: none; }
 .dash-skeleton  { display: flex; flex-direction: column; gap: var(--gap-lg); }
-/* Полосы вместо строк таблицы: место под данные занято заранее */
+
 .skeleton-rows  { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
 
 .empty {
@@ -1713,7 +1638,7 @@ select option:checked { background-color: #24242A; }
     font-size: var(--t-sm);
     line-height: 1.5;
 }
-/* Текст пустого состояния не растягивается во всю ширину карточки */
+
 .empty p { max-width: 34ch; }
 .empty .btn { margin-top: 6px; }
 
@@ -1726,9 +1651,7 @@ select option:checked { background-color: #24242A; }
 .error-screen h2 { margin: 0 0 8px; color: var(--text); font-size: var(--t-xl); }
 .error-screen p { margin: 0 0 20px; font-size: var(--t-sm); }
 
-/* ============================================================================
-   19. ПАГИНАЦИЯ
-   ========================================================================== */
+
 .pagination {
     display: flex;
     align-items: center;
@@ -1750,9 +1673,7 @@ select option:checked { background-color: #24242A; }
 }
 .pagination .btn { flex: 1; min-width: 0; }
 
-/* ============================================================================
-   20. АДМИН-ПАНЕЛЬ
-   ========================================================================== */
+
 .admin-tabs {
     padding: 4px;
     background: var(--card);
@@ -1786,7 +1707,7 @@ select option:checked { background-color: #24242A; }
     .admin-tab:hover:not(.active) { color: var(--text-2); }
 }
 
-/* ---- KPI-плитки ---- */
+
 .admin-kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1810,7 +1731,7 @@ select option:checked { background-color: #24242A; }
     font-size: var(--t-xl);
     font-weight: 500;
     letter-spacing: -0.045em;
-    word-spacing: -0.3em;   /* см. комментарий у .dash-val */
+    word-spacing: -0.3em;   
     line-height: 1.05;
     color: var(--primary);
 }
@@ -1830,7 +1751,7 @@ select option:checked { background-color: #24242A; }
     opacity: 0.85;
     margin-bottom: 6px;
 }
-/* Плитка с блокировками — единственная, что выпадает из зелёного ряда */
+
 .admin-kpi-icon.danger { color: var(--danger); opacity: 1; }
 .admin-kpi:has(.admin-kpi-icon.danger) {
     background: linear-gradient(140deg, rgba(242, 85, 90, 0.12), rgba(242, 85, 90, 0.02) 60%), var(--card);
@@ -1838,7 +1759,7 @@ select option:checked { background-color: #24242A; }
 }
 .admin-kpi:has(.admin-kpi-icon.danger) .stat-value { color: var(--danger); }
 
-/* ---- Ячейка пользователя ---- */
+
 .admin-user-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .admin-user-name {
     display: inline-flex;
@@ -1851,26 +1772,24 @@ select option:checked { background-color: #24242A; }
 .admin-user-email { font-size: var(--t-xs); color: var(--muted-2); }
 .admin-status { display: flex; flex-wrap: wrap; gap: 4px; }
 .admin-flag { margin-left: 6px; }
-.admin-filter-steps { flex: none; width: 100%; min-width: 0; }   /* см. комментарий у .search */
+.admin-filter-steps { flex: none; width: 100%; min-width: 0; }   
 
-/* ---- Карточка пользователя в модалке ---- */
+
 .admin-modal-sub { margin: 0 0 14px; }
 .admin-modal-chips { margin-bottom: 18px; }
 .admin-modal-stats { margin-bottom: 18px; }
 .admin-modal-block { margin-top: 22px; }
 .admin-modal-block .feed-list-head { margin-bottom: 10px; }
-/* Внутри модалки сводные плитки идут ровной тройкой, без «героя» */
+
 .admin-modal-stats.dash-cards { grid-template-columns: repeat(3, 1fr); }
 .admin-modal-stats.dash-cards > :first-child { grid-column: auto; }
 .admin-modal-stats .dash-card { padding: 14px 10px; align-items: center; text-align: center; }
-/* Селектор перекрывает правило «первая плитка крупнее» — в модалке они равны */
+
 .admin-modal-stats.dash-cards .dash-val,
 .admin-modal-stats.dash-cards > :first-child .dash-val { font-size: var(--t-lg); }
 .admin-modal-stats .dash-lbl { font-size: 10px; }
 
-/* ============================================================================
-   21. АНИМАЦИИ
-   ========================================================================== */
+
 @keyframes spin     { to { transform: rotate(360deg); } }
 @keyframes fade     { from { opacity: 0; } }
 @keyframes shimmer  { 100% { transform: translateX(100%); } }
@@ -1883,13 +1802,11 @@ select option:checked { background-color: #24242A; }
 .fade-in    { animation: fadeIn var(--dur-slow) var(--ease) both; }
 .fade-in-up { animation: fadeInUp 260ms var(--ease) both; }
 
-/* ============================================================================
-   22. БРЕЙКПОИНТ --bp-md: 720px — планшет и небольшой ноутбук
-   ========================================================================== */
+
 @media (min-width: 720px) {
     .app { padding: 22px 20px 48px; }
 
-    /* ---- Навигация возвращается наверх ---- */
+    
     .navbar {
         position: sticky;
         top: 10px;
@@ -1926,11 +1843,11 @@ select option:checked { background-color: #24242A; }
     .logout-btn { min-height: 38px; padding: 0 14px; }
     .mobile-logout { display: none; }
 
-    /* ---- Типографика ---- */
+    
     .page-title { font-size: var(--t-2xl); }
     .card h3 { font-size: var(--t-lg); }
 
-    /* ---- Сетки ---- */
+    
     .dash-grid { grid-template-columns: 1fr 1fr; }
     .dash-cards { grid-template-columns: repeat(3, 1fr); }
     .dash-cards > :first-child { grid-column: auto; }
@@ -1949,18 +1866,17 @@ select option:checked { background-color: #24242A; }
     .profile-edit-grid { grid-template-columns: repeat(4, 1fr); }
     .feed-send-row { grid-template-columns: 1fr 1fr; }
 
-    /* Строкой фильтры выстраиваются только здесь — и тогда basis снова
-       работает по горизонтали, как и задумано */
+    
     .controls { flex-direction: row; align-items: center; flex-wrap: wrap; }
     .controls select,
     .controls .select { flex: 0 1 230px; width: auto; }
     .search { flex: 1 1 220px; width: auto; }
 
-    /* На мыши контролы компактнее — 16px нужен только тач-устройствам */
+    
     .select-trigger { min-height: 40px; font-size: var(--t-sm); }
     .admin-filter-steps { flex: 0 1 180px; width: auto; min-width: 120px; }
 
-    /* ---- Поля на мыши компактнее: 16px нужен только тач-устройствам ---- */
+    
     .field input, .field select, .search input,
     .controls select, .profile-edit-field input, .profile-edit-field select {
         min-height: 40px;
@@ -1968,23 +1884,23 @@ select option:checked { background-color: #24242A; }
     }
     .btn { min-height: 40px; }
 
-    /* ---- Распределение по типам: кольцо слева, полосы справа ---- */
+    
     .type-section { flex-direction: row; align-items: center; gap: 28px; }
     .type-row { grid-template-columns: 130px 1fr auto; }
 
-    /* ---- Графики: SVG растянут шире, значит единицы viewBox крупнее ---- */
+    
     .chart-axis, .chart-label, .chart-tip-text { font-size: 9px; }
     .donut-svg { width: 160px; height: 160px; }
 
-    /* ---- Таблицы плотнее ---- */
+    
     .table td { padding: 12px 12px; }
     .table th { padding: 0 12px 10px; }
 
-    /* ---- Рейтинг в одну строку ---- */
+    
     .lb-row { flex-wrap: nowrap; gap: 14px; }
     .lb-stats { width: auto; padding-left: 0; flex-shrink: 0; gap: 18px; }
 
-    /* ---- Модальные окна возвращаются в центр экрана ---- */
+    
     .modal-overlay { align-items: center; padding: 24px; }
     .modal {
         width: 100%;
@@ -2006,7 +1922,7 @@ select option:checked { background-color: #24242A; }
     }
     .modal-actions .btn { flex: 0 0 auto; min-width: 120px; }
 
-    /* Форма в модалке — два столбца: окно читается прямоугольником, а не колонкой */
+    
     .modal-form { max-width: 620px; }
     .modal-form .form { grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 4px; }
     .modal-form .form-actions,
@@ -2016,7 +1932,7 @@ select option:checked { background-color: #24242A; }
 
     .notice { bottom: 28px; }
 
-    /* ---- Пагинация в одну строку ---- */
+    
     .pagination { justify-content: flex-end; }
     .pagination-info { order: -1; width: auto; margin-right: auto; }
     .pagination .btn { flex: 0 0 auto; }
@@ -2024,9 +1940,7 @@ select option:checked { background-color: #24242A; }
     .admin-mode .navbar { margin-bottom: 20px; }
 }
 
-/* ============================================================================
-   23. БРЕЙКПОИНТ --bp-lg: 1040px — десктоп
-   ========================================================================== */
+
 @media (min-width: 1040px) {
     .app { padding: 28px 24px 56px; }
 
@@ -2040,14 +1954,11 @@ select option:checked { background-color: #24242A; }
 
     .stat-value { font-size: var(--t-2xl); }
 
-    /* Самый широкий SVG — самые мелкие единицы viewBox */
+    
     .chart-axis, .chart-label, .chart-tip-text { font-size: 8px; }
 }
 
-/* ============================================================================
-   24. ПОНИЖЕННАЯ ПОДВИЖНОСТЬ
-   Убираем движение, оставляем мгновенные смены состояний.
-   ========================================================================== */
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.01ms !important;

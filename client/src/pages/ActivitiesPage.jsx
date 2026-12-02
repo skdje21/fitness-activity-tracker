@@ -112,7 +112,6 @@ export default function ActivitiesPage() {
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
     if (loading && activities.length === 0) {
-        // Скелетон держит форму списка: при появлении данных страница не прыгает
         return (
             <section className="card skeleton-card" aria-busy="true" aria-label="Загрузка активностей">
                 <div className="skeleton sk-line-lg sk-w-100" />
@@ -203,7 +202,7 @@ export default function ActivitiesPage() {
                         </table>
                         </div>
 
-                        {/* Пагинация */}
+                        {}
                         {totalPages > 1 && (
                             <div className="pagination">
                                 <button className="btn btn-ghost" disabled={page <= 1} onClick={() => goPage(page - 1)}>← Назад</button>

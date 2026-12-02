@@ -1,6 +1,5 @@
 'use strict';
 
-/** Роль пользователя и флаг блокировки администратором. */
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.addColumn('Users', 'role', {

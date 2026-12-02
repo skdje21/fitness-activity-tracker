@@ -1,18 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Icon from './Icon';
 
-/* ============================================================
-   Select — выпадающий список вместо нативного <select>.
 
-   Нативный контрол нельзя оформить: раскрытый список рисует
-   операционная система, и CSS на него не действует. Здесь список —
-   обычная разметка, поэтому подчиняется теме целиком.
-
-   onChange вызывается в том же виде, что и у <select>:
-   onChange({ target: { value } }) — обработчики на местах не меняются.
-   ============================================================ */
-
-// Принимаем и ['Бег', 'Ходьба'], и [{ value, label }]
 function normalize(options) {
     return (options || []).map((o) =>
         o !== null && typeof o === 'object'
@@ -21,7 +10,7 @@ function normalize(options) {
     );
 }
 
-const LIST_MAX = 280;   // максимальная высота списка, px
+const LIST_MAX = 280;
 
 export default function Select({
     value,
@@ -35,7 +24,7 @@ export default function Select({
 }) {
     const items = normalize(options);
     const [open, setOpen] = useState(false);
-    const [active, setActive] = useState(-1);   // пункт под курсором/кареткой
+    const [active, setActive] = useState(-1);
     const [dropUp, setDropUp] = useState(false);
     const [listStyle, setListStyle] = useState(null);
 
@@ -48,7 +37,6 @@ export default function Select({
     const selectedIndex = items.findIndex((o) => o.value === String(value ?? ''));
     const current = selectedIndex >= 0 ? items[selectedIndex] : null;
 
-    // Закрытие по клику мимо списка
     useEffect(() => {
         if (!open) return;
         function onDocDown(e) {
@@ -58,7 +46,6 @@ export default function Select({
         return () => document.removeEventListener('mousedown', onDocDown);
     }, [open]);
 
-    // Активный пункт всегда в зоне видимости — важно при навигации стрелками
     useEffect(() => {
         if (!open || active < 0) return;
         listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' });
@@ -68,8 +55,6 @@ export default function Select({
         if (disabled) return;
         const r = btnRef.current?.getBoundingClientRect();
         if (r) {
-            // Раскрываемся в ту сторону, где больше места, и ограничиваем
-            // высоту списка этим местом — чтобы он не уходил за край экрана
             const below = window.innerHeight - r.bottom - 12;
             const above = r.top - 12;
             const up = below < Math.min(LIST_MAX, above);
@@ -89,7 +74,6 @@ export default function Select({
         onChange?.({ target: { value: o.value } });
     }
 
-    // Переход к пункту по первой букве — как в нативном списке
     function typeAhead(char) {
         const now = Date.now();
         const t = typedRef.current;
@@ -128,7 +112,6 @@ export default function Select({
         if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) typeAhead(e.key);
     }
 
-    // Уход фокуса за пределы компонента закрывает список и отдаёт onBlur наружу
     function handleBlur(e) {
         if (rootRef.current?.contains(e.relatedTarget)) return;
         setOpen(false);
@@ -180,7 +163,6 @@ export default function Select({
                             aria-selected={i === selectedIndex}
                             data-active={i === active ? 'true' : 'false'}
                             onMouseEnter={() => setActive(i)}
-                            // Не даём кнопке потерять фокус до того, как отработает клик
                             onMouseDown={(e) => e.preventDefault()}
                             onClick={() => pick(i)}
                         >

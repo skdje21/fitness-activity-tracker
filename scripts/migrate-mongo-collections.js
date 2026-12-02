@@ -1,6 +1,3 @@
-// Миграция данных из старой коллекции StatsAchievements
-// в новые коллекции: UserProfile, WeightEntry, Achievement, DailyStat
-// Запуск: node scripts/migrate-mongo-collections.js
 
 require('dotenv').config();
 const mongoose = require('mongoose');
@@ -20,7 +17,6 @@ async function migrate() {
         const uid = old.userId;
         console.log(`Migrating userId: ${uid}`);
 
-        // 1. UserProfile
         const profileData = {
             userId: uid,
             profile: old.profile || {},
@@ -36,7 +32,6 @@ async function migrate() {
             { upsert: true }
         );
 
-        // 2. WeightEntry
         if (old.weightHistory && old.weightHistory.length > 0) {
             for (const w of old.weightHistory) {
                 await WeightEntry.findOneAndUpdate(
@@ -48,7 +43,6 @@ async function migrate() {
             console.log(`  → ${old.weightHistory.length} weight entries`);
         }
 
-        // 3. Achievement
         if (old.achievements && old.achievements.length > 0) {
             for (const a of old.achievements) {
                 await Achievement.findOneAndUpdate(

@@ -1,5 +1,3 @@
-// Полная проверка состояния базы Postgres: таблицы, количество строк,
-// колонки с обязательностью, применённые миграции.
 require('dotenv').config();
 const { Sequelize } = require('sequelize');
 
@@ -23,7 +21,6 @@ const s = new Sequelize(url, {
     console.log('ТАБЛИЦА                 СТРОК   СТАТУС');
     console.log('-'.repeat(54));
 
-    // Справочники обязаны быть заполнены, пользовательские данные — нет
     const lookup = ['ActivityTypes', 'AchievementTypes'];
     const system = ['SequelizeMeta'];
 

@@ -1,32 +1,27 @@
-/* ============================================================================
-   index.css — базовый слой: сброс, шрифты, поведение документа.
-   Дизайн-токены живут в App.css (:root). Здесь используем их через var()
-   с литеральным фолбэком — на случай, если App.css ещё не применился.
-   ========================================================================= */
+
 
 *, *::before, *::after { box-sizing: border-box; }
 
 html {
     color-scheme: dark;
-    -webkit-tap-highlight-color: transparent;  /* без серой вспышки при тапе */
-    -webkit-text-size-adjust: 100%;            /* без раздувания шрифта в landscape */
-    overscroll-behavior: none;                 /* без pull-to-refresh всей страницы */
-    scrollbar-gutter: stable;                  /* полоса прокрутки не дёргает вёрстку */
+    -webkit-tap-highlight-color: transparent;  
+    -webkit-text-size-adjust: 100%;            
+    overscroll-behavior: none;                 
+    scrollbar-gutter: stable;                  
 }
 
 body {
     margin: 0;
     min-height: 100%;
 
-    /* Manrope — интерфейс. Числа переключаются на Geist Mono точечно (класс .num и др.) */
+    
     font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     font-size: 15px;
     line-height: 1.5;
     font-weight: 400;
     letter-spacing: -0.005em;
 
-    /* Фон нейтрально-тёмный. Едва заметное свечение сверху даёт глубину,
-       но не красит страницу в зелёный. */
+    
     background-color: var(--bg, #0A0A0C);
     background-image:
         radial-gradient(1000px 540px at 50% -16%, rgba(74, 222, 106, 0.055), transparent 70%);
@@ -39,10 +34,10 @@ body {
     text-rendering: optimizeLegibility;
 }
 
-/* Горизонтальной прокрутки страницы не должно быть ни на одной ширине */
+
 html, body { overflow-x: clip; }
 
-/* ---------- Типографические умолчания ---------- */
+
 h1, h2, h3, h4 {
     margin: 0;
     font-weight: 700;
@@ -51,36 +46,36 @@ h1, h2, h3, h4 {
 }
 p { margin: 0; }
 
-/* ---------- Элементы форм наследуют шрифт ---------- */
+
 button, input, select, textarea {
     font: inherit;
     letter-spacing: inherit;
     color: inherit;
 }
 
-/* Поля ввода ≥16px на тач-устройствах — иначе iOS Safari зумит страницу при фокусе */
+
 @media (pointer: coarse) {
     input, textarea, select { font-size: 16px; }
 }
 
-/* Нативное поведение тапа для всего кликабельного */
+
 button, a, [role="button"], label { touch-action: manipulation; }
 
-/* Текст контролов не выделяется долгим нажатием (контент — выделяется) */
+
 button, [role="button"], .nav-link, .tab, .chip, .admin-tab, .range-btn, .metric-btn {
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
 
-/* ---------- Фокус с клавиатуры: виден всегда, мышью — не мешает ---------- */
+
 :focus { outline: none; }
 :focus-visible {
     outline: 2px solid var(--focus, #7FE69A);
     outline-offset: 2px;
 }
 
-/* ---------- Полосы прокрутки внутренних областей ---------- */
+
 * { scrollbar-width: thin; scrollbar-color: var(--border-strong, #2a2a30) transparent; }
 *::-webkit-scrollbar { width: 8px; height: 8px; }
 *::-webkit-scrollbar-track { background: transparent; }
@@ -90,11 +85,11 @@ button, [role="button"], .nav-link, .tab, .chip, .admin-tab, .range-btn, .metric
 }
 *::-webkit-scrollbar-thumb:hover { background: var(--muted-2, #7E7E88); }
 
-/* Утилита: лента прокручивается, но полосы не видно (табы, переключатели) */
+
 .scroll-x-clean { scrollbar-width: none; }
 .scroll-x-clean::-webkit-scrollbar { display: none; }
 
-/* ---------- Выделение текста ---------- */
+
 ::selection {
     background: rgba(74, 222, 106, 0.26);
     color: var(--text, #F4F4F5);
