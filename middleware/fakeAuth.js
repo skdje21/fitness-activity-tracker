@@ -1,15 +1,30 @@
-// Имитация авторизации: если в запросе есть ?auth=1 — считаем пользователя вошедшим
+// Имитация авторизации с тремя ролями:
+//   ?auth=admin — администратор, ?auth=1 — авторизованный пользователь, иначе — гость.
+// Роль определяется для каждого запроса и передаётся в шаблоны через res.locals.
+const USERS = {
+    '1':     { name: 'Р. А. Рудковский', role: 'user' },
+    'admin': { name: 'Администратор',    role: 'admin' },
+};
+
+const ROLE_TITLES = {
+    guest: 'Гость',
+    user:  'Пользователь',
+    admin: 'Администратор',
+};
+
 function fakeAuth(req, res, next) {
-    if (req.query.auth === '1') {
-        req.user = { name: 'Р. А. Рудковский', role: 'user' };
-    } else {
-        req.user = { name: 'Гость', role: 'guest' };
-    }
+    const key = (req.query.auth || '').toString();
+    req.user = USERS[key] || { name: 'Гость', role: 'guest' };
 
     res.locals.user = req.user;
-    // Суффикс для ссылок, чтобы сохранять "авторизацию" (?auth=1) при переходах.
-    // Для гостя — пустая строка.
-    res.locals.authQuery = req.user.role === 'user' ? '?auth=1' : '';
+    res.locals.roleTitle = ROLE_TITLES[req.user.role];
+
+    // Суффикс для ссылок, чтобы сохранять роль при переходах (у гостя — пустая строка)
+    res.locals.authQuery = USERS[key] ? `?auth=${key}` : '';
+
+    // Права доступа текущей роли — используются и в шаблонах, и в маршрутах
+    res.locals.canEdit   = req.user.role === 'user' || req.user.role === 'admin';
+    res.locals.canDelete = req.user.role === 'admin';
 
     next();
 }

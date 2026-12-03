@@ -2,7 +2,7 @@
 
 <h2>Добавить активность</h2>
 
-<form action="/add?auth=1" method="POST" class="form" novalidate>
+<form action="/add<%= authQuery %>" method="POST" class="form" novalidate>
     <div class="field <%= errors && errors.date ? 'field-error' : '' %>">
         <label for="date">Дата</label>
         <input type="date" name="date" id="date" min="2000-01-01"
@@ -32,7 +32,7 @@
     <button type="submit">Добавить</button>
 </form>
 
-<p><a href="/?auth=1">← Назад к списку</a></p>
+<p><a href="/<%= authQuery %>">← Назад к списку</a></p>
 
 <script>
 

@@ -3,7 +3,9 @@
 <h2>Список активностей</h2>
 
 <% if (activities.length === 0) { %>
-    <p>Записей пока нет. <a href="/add?auth=1">Добавить первую</a></p>
+    <p>Записей пока нет.
+        <% if (canEdit) { %><a href="/add<%= authQuery %>">Добавить первую</a><% } %>
+    </p>
 <% } else { %>
     <table>
         <thead>
@@ -13,7 +15,7 @@
                 <th>Шаги</th>
                 <th>кКал</th>
                 <th>Создано</th>
-                <th></th>
+                <th>Действия</th>
             </tr>
         </thead>
         <tbody>
@@ -24,7 +26,18 @@
                     <td><%= activity.steps %></td>
                     <td><%= activity.calories %></td>
                     <td><%= activity.createdAt ? new Date(activity.createdAt).toLocaleString('ru-RU') : '—' %></td>
-                    <td><a href="/item/<%= activity.id %><%= authQuery %>">Подробнее</a></td>
+                    <td class="actions">
+                        <a href="/item/<%= activity.id %><%= authQuery %>">Подробнее</a>
+                        <% if (canEdit) { %>
+                            <a href="/edit/<%= activity.id %><%= authQuery %>">Изменить</a>
+                        <% } %>
+                        <% if (canDelete) { %>
+                            <form action="/delete/<%= activity.id %><%= authQuery %>" method="POST"
+                                  onsubmit="return confirm('Удалить запись №<%= activity.id %>?');">
+                                <button type="submit" class="btn-danger">Удалить</button>
+                            </form>
+                        <% } %>
+                    </td>
                 </tr>
             <% }); %>
         </tbody>

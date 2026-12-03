@@ -9,6 +9,18 @@
     <li><span>Создано:</span> <%= activity.createdAt ? new Date(activity.createdAt).toLocaleString('ru-RU') : '—' %></li>
 </ul>
 
+<div class="actions">
+    <% if (canEdit) { %>
+        <a href="/edit/<%= activity.id %><%= authQuery %>">Изменить</a>
+    <% } %>
+    <% if (canDelete) { %>
+        <form action="/delete/<%= activity.id %><%= authQuery %>" method="POST"
+              onsubmit="return confirm('Удалить запись №<%= activity.id %>?');">
+            <button type="submit" class="btn-danger">Удалить</button>
+        </form>
+    <% } %>
+</div>
+
 <p><a href="/<%= authQuery %>">← Назад к списку</a></p>
 
 <%- include('partials/footer') %>

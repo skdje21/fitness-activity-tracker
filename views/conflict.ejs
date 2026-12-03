@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+
+<h2 class="error-code">409</h2>
+<p>Пока вы редактировали запись №<%= id %>, её изменил другой пользователь.
+   Чтобы не затереть чужие правки, изменения не сохранены.</p>
+
+<table>
+    <thead>
+        <tr><th>Поле</th><th>Текущее значение</th><th>Ваше значение</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Дата</td><td><%= current.date %></td><td><%= attempted.date %></td></tr>
+        <tr><td>Шаги</td><td><%= current.steps %></td><td><%= attempted.steps %></td></tr>
+        <tr><td>Калории, кКал</td><td><%= current.calories %></td><td><%= attempted.calories %></td></tr>
+    </tbody>
+</table>
+
+<p>
+    <a href="/edit/<%= id %><%= authQuery %>">Открыть актуальную версию и отредактировать заново</a>
+</p>
+<p><a href="/<%= authQuery %>">← К списку активностей</a></p>
+
+<%- include('partials/footer') %>

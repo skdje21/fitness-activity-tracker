@@ -10,20 +10,22 @@
 <header class="site-header">
     <h1>Fitness Activity Tracker</h1>
     <nav>
-        <% if (user.role === 'user') { %>
-            <a href="/?auth=1">Главная</a>
-            <a href="/add?auth=1">Добавить запись</a>
-        <% } else { %>
-            <a href="/">Главная</a>
+        <a href="/<%= authQuery %>">Главная</a>
+        <% if (canEdit) { %>
+            <a href="/add<%= authQuery %>">Добавить запись</a>
         <% } %>
     </nav>
     <div class="user-block">
-        <% if (user.role === 'user') { %>
+        <%# имя показываем, только если оно не совпадает с названием роли %>
+        <% if (user.name !== roleTitle) { %>
             <span class="user-name"><%= user.name %></span>
-            <a href="/" class="btn-auth btn-logout">Выйти</a>
-        <% } else { %>
-            <span class="user-name">Гость</span>
+        <% } %>
+        <span class="role-badge role-<%= user.role %>"><%= roleTitle %></span>
+        <% if (user.role === 'guest') { %>
             <a href="/?auth=1" class="btn-auth btn-login">Войти</a>
+            <a href="/?auth=admin" class="btn-auth btn-login">Войти как админ</a>
+        <% } else { %>
+            <a href="/" class="btn-auth btn-logout">Выйти</a>
         <% } %>
     </div>
 </header>

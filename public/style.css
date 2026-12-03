@@ -72,3 +72,20 @@ th { background: #eef2f8; }
 .error-code { font-size: 56px; margin: 0; color: #c0392b; }
 
 .site-footer { text-align: center; padding: 16px; font-size: 13px; color: #666; }
+
+/* --- Роли и действия над записями --- */
+.role-badge {
+    padding: 2px 8px; border-radius: 10px; font-size: 12px;
+    text-transform: uppercase; letter-spacing: .3px;
+}
+.role-guest { background: rgba(255,255,255,.18); }
+.role-user  { background: #2e9b57; }
+.role-admin { background: #c0392b; }
+
+.actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.actions form { margin: 0; }
+.btn-danger {
+    background: #c0392b; color: #fff; border: none; cursor: pointer;
+    padding: 4px 10px; border-radius: 4px; font-size: 13px;
+}
+.btn-danger:hover { background: #a93226; }
