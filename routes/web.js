@@ -92,7 +92,19 @@ router.get('/login', (req, res) => {
 
 // GET /add — форма добавления (доступна пользователю и администратору)
 router.get('/add', requireAuth, (req, res) => {
-    res.render('add', { title: 'Добавить активность', errors: null, values: null });
+    // Значения в адресе — пользователь пришёл со страницы удалённой записи
+    // и переносит сюда данные, которые вводил при редактировании.
+    const isDraft = ['date', 'steps', 'calories'].some((k) => k in req.query);
+    const pick = (k) => (k in req.query ? String(req.query[k]).slice(0, 20) : '');
+
+    res.render('add', {
+        title: 'Добавить активность',
+        notice: isDraft
+            ? 'Подставлены данные, которые вы вводили при редактировании удалённой записи. Проверьте их и сохраните как новую активность.'
+            : null,
+        errors: null,
+        values: isDraft ? { date: pick('date'), steps: pick('steps'), calories: pick('calories') } : null,
+    });
 });
 
 // POST /add — создание записи
@@ -100,7 +112,7 @@ router.post('/add', requireAuth, logGuard, async (req, res, next) => {
     try {
         const { ok, errors, values, data } = validateActivityForm(req.body);
         if (!ok) {
-            return res.status(400).render('add', { title: 'Добавить активность', errors, values });
+            return res.status(400).render('add', { title: 'Добавить активность', notice: null, errors, values });
         }
         await PzActivity.create(data);
         res.redirect(home(res));
@@ -118,13 +130,27 @@ router.get('/edit/:id', requireAuth, async (req, res, next) => {
         const activity = await PzActivity.findByPk(id);
         if (!activity) return next();                   // не найдено — 404
 
+        // Если в адресе переданы значения — пользователь вернулся со страницы
+        // конфликта и продолжает правку: подставляем введённое им ранее,
+        // но версию берём актуальную, чтобы сохранение теперь прошло.
+        const isDraft = ['date', 'steps', 'calories'].some((k) => k in req.query);
+        const pick = (k, fallback) =>
+            (k in req.query ? String(req.query[k]).slice(0, 20) : fallback);
+
         res.render('edit', {
             title: `Редактирование записи №${activity.id}`,
             id: activity.id,
             // скрытое поле формы: на момент открытия запись была в этой версии
             version: versionOf(activity),
+            notice: isDraft
+                ? 'Подставлены значения, которые вы вводили ранее. Запись успела измениться — проверьте их перед сохранением.'
+                : null,
             errors: null,
-            values: { date: activity.date, steps: activity.steps, calories: activity.calories },
+            values: {
+                date: pick('date', activity.date),
+                steps: pick('steps', activity.steps),
+                calories: pick('calories', activity.calories),
+            },
         });
     } catch (err) {
         next(err);
@@ -141,7 +167,7 @@ router.post('/edit/:id', requireAuth, logGuard, async (req, res, next) => {
         const { ok, errors, values, data } = validateActivityForm(req.body);
         if (!ok) {
             return res.status(400).render('edit', {
-                title: 'Редактирование записи', id, version, errors, values,
+                title: 'Редактирование записи', id, version, notice: null, errors, values,
             });
         }
 
@@ -149,9 +175,17 @@ router.post('/edit/:id', requireAuth, logGuard, async (req, res, next) => {
         // Запись могли удалить (например, администратором), пока пользователь
         // заполнял форму. Сообщаем об этом явно, а не падаем с ошибкой.
         if (!activity) {
+            // Данные пользователя не теряем: предлагаем сохранить их как новую запись
+            const params = new URLSearchParams();
+            if (req.query.auth) params.set('auth', String(req.query.auth));
+            params.set('date', values.date);
+            params.set('steps', values.steps);
+            params.set('calories', values.calories);
+
             return res.status(410).render('gone', {
                 title: 'Запись удалена',
                 message: 'Эта запись была удалена, пока вы её редактировали. Изменения не сохранены.',
+                createUrl: `/add?${params.toString()}`,
             });
         }
 
@@ -159,11 +193,20 @@ router.post('/edit/:id', requireAuth, logGuard, async (req, res, next) => {
         // успел изменить кто-то другой, не затираем его правки молча.
         const current = versionOf(activity);
         if (version && current && version !== current) {
+            // Ссылка «продолжить редактирование»: та же форма, но с актуальной
+            // версией записи и подставленными значениями пользователя.
+            const params = new URLSearchParams();
+            if (req.query.auth) params.set('auth', String(req.query.auth));
+            params.set('date', values.date);
+            params.set('steps', values.steps);
+            params.set('calories', values.calories);
+
             return res.status(409).render('conflict', {
-                title: 'Конфликт изменений',
+                title: 'Изменения не сохранены',
                 id,
                 current: { date: activity.date, steps: activity.steps, calories: activity.calories },
                 attempted: values,
+                continueUrl: `/edit/${id}?${params.toString()}`,
             });
         }
 
@@ -185,6 +228,7 @@ router.post('/delete/:id', requireAdmin, logGuard, async (req, res, next) => {
             return res.status(410).render('gone', {
                 title: 'Запись удалена',
                 message: 'Эта запись уже была удалена ранее (возможно, другим администратором).',
+                createUrl: null,
             });
         }
         await activity.destroy();

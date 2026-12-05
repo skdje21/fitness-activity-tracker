@@ -42,6 +42,10 @@ const goals = makeStore(ApiGoal);
 
 // Наполнение таблиц начальными данными, если они пусты
 async function seed() {
+    // Миграция старых типов активностей (cycling → nordic_walking, swimming → stair_climbing)
+    await ApiActivity.update({ type: 'nordic_walking' },  { where: { type: 'cycling' } });
+    await ApiActivity.update({ type: 'stair_climbing' },  { where: { type: 'swimming' } });
+
     if (await ApiUser.count() === 0) {
         await ApiUser.bulkCreate([
             { name: 'Р. А. Рудковский', email: 'rudkovski@bsuir.by' },
@@ -52,7 +56,7 @@ async function seed() {
         await ApiActivity.bulkCreate([
             { userId: 1, date: '2026-10-20', type: 'walking', steps: 8200,  calories: 420, durationMin: 60 },
             { userId: 1, date: '2026-10-21', type: 'running', steps: 10500, calories: 650, durationMin: 45 },
-            { userId: 2, date: '2026-10-20', type: 'cycling', steps: 0,     calories: 480, durationMin: 50 },
+            { userId: 2, date: '2026-10-20', type: 'nordic_walking', steps: 0,     calories: 480, durationMin: 50 },
         ]);
     }
     if (await ApiGoal.count() === 0) {

@@ -4,11 +4,11 @@ const { sequelize } = require('./pzActivity');
 // Таблица журнала запросов
 const RequestLog = sequelize.define('RequestLog', {
     method: {               
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(10),
         allowNull: false,
     },
     url: {                 
-        type: DataTypes.STRING,
+        type: DataTypes.STRING(500),
         allowNull: false,
     },
     statusCode: {           

@@ -2,7 +2,7 @@
 // Возвращают объект { ok, errors, value } — ok=false при ошибках валидации.
 // Проверка существования userId в БД выполняется в контроллерах (асинхронно).
 
-const ACTIVITY_TYPES = ['walking', 'running', 'cycling', 'swimming', 'other'];
+const ACTIVITY_TYPES = ['walking', 'running', 'nordic_walking', 'stair_climbing', 'other'];
 const GOAL_METRICS   = ['steps', 'calories', 'duration'];
 const GOAL_PERIODS   = ['day', 'week', 'month'];
 

@@ -1,8 +1,11 @@
 <%- include('partials/header') %>
 
-<h2 class="error-code">409</h2>
-<p>Пока вы редактировали запись №<%= id %>, её изменил другой пользователь.
-   Чтобы не затереть чужие правки, изменения не сохранены.</p>
+<div class="notice notice-warning">
+    <strong>Изменения не сохранены</strong>
+    <p>Пока вы редактировали запись №<%= id %>, её изменил другой пользователь.
+       Чтобы не затереть чужие правки, сохранение было отменено.
+       Сравните значения и решите, что оставить.</p>
+</div>
 
 <table>
     <thead>
@@ -15,9 +18,10 @@
     </tbody>
 </table>
 
-<p>
-    <a href="/edit/<%= id %><%= authQuery %>">Открыть актуальную версию и отредактировать заново</a>
-</p>
-<p><a href="/<%= authQuery %>">← К списку активностей</a></p>
+<div class="actions conflict-actions">
+    <a class="btn-primary" href="<%= continueUrl %>">Продолжить редактирование</a>
+    <a class="btn-secondary" href="/edit/<%= id %><%= authQuery %>">Открыть актуальную версию</a>
+    <a class="btn-secondary" href="/<%= authQuery %>">К списку активностей</a>
+</div>
 
 <%- include('partials/footer') %>

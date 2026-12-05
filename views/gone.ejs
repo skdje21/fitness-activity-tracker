@@ -1,7 +1,15 @@
 <%- include('partials/header') %>
 
-<h2 class="error-code">410</h2>
-<p><%= message %></p>
-<p><a href="/<%= authQuery %>">← К списку активностей</a></p>
+<div class="notice notice-warning">
+    <strong>Запись недоступна</strong>
+    <p><%= message %></p>
+</div>
+
+<div class="actions conflict-actions">
+    <% if (createUrl) { %>
+        <a class="btn-primary" href="<%= createUrl %>">Создать активность с этими данными</a>
+    <% } %>
+    <a class="btn-secondary" href="/<%= authQuery %>">К списку активностей</a>
+</div>
 
 <%- include('partials/footer') %>

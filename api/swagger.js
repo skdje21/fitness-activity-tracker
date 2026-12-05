@@ -40,7 +40,7 @@ const options = {
                         id:          { type: 'integer', example: 1 },
                         userId:      { type: 'integer', example: 1 },
                         date:        { type: 'string', format: 'date', example: '2026-10-21' },
-                        type:        { type: 'string', enum: ['walking','running','cycling','swimming','other'] },
+                        type:        { type: 'string', enum: ['walking','running','nordic_walking','stair_climbing','other'] },
                         steps:       { type: 'integer', example: 8200 },
                         calories:    { type: 'number',  example: 420.5 },
                         durationMin: { type: 'integer', example: 45 },

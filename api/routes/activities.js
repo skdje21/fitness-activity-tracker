@@ -13,7 +13,7 @@ router.param('id', paramId);
  *     tags: [Activities]
  *     parameters:
  *       - { in: query, name: userId,   schema: { type: integer } }
- *       - { in: query, name: type,     schema: { type: string, enum: [walking, running, cycling, swimming, other] } }
+ *       - { in: query, name: type,     schema: { type: string, enum: [walking, running, nordic_walking, stair_climbing, other] } }
  *       - { in: query, name: dateFrom, schema: { type: string, format: date } }
  *       - { in: query, name: dateTo,   schema: { type: string, format: date } }
  *       - { in: query, name: sort,     schema: { type: string, example: '-date' } }

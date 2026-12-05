@@ -2,6 +2,10 @@
 
 <h2>Добавить активность</h2>
 
+<% if (notice) { %>
+    <div class="notice notice-warning"><%= notice %></div>
+<% } %>
+
 <form action="/add<%= authQuery %>" method="POST" class="form" novalidate>
     <div class="field <%= errors && errors.date ? 'field-error' : '' %>">
         <label for="date">Дата</label>

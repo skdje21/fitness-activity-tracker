@@ -98,6 +98,10 @@ async function start() {
 
         // Наполнение таблиц REST API (ПЗ2) начальными данными
         await require('./api/store').seed();
+
+        // Ограничения целостности на уровне самой БД (длины, диапазоны,
+        // допустимые значения) — чтобы их нельзя было обойти в обход приложения
+        await require('./models/constraints').applyConstraints(sequelize);
     } catch (err) {
         console.warn('БД недоступна при старте:', err.message);
     }

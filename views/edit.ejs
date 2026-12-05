@@ -2,6 +2,10 @@
 
 <h2>Редактирование записи №<%= id %></h2>
 
+<% if (notice) { %>
+    <div class="notice notice-warning"><%= notice %></div>
+<% } %>
+
 <form action="/edit/<%= id %><%= authQuery %>" method="POST" class="form" novalidate>
     <%# версия записи на момент открытия формы — для защиты от затирания чужих правок %>
     <input type="hidden" name="version" value="<%= version %>">

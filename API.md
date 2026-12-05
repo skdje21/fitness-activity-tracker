@@ -183,7 +183,7 @@ GET /api/v1/users/1
 
 **Параметры:**
 - `userId` — только активности пользователя;
-- `type` — `walking | running | cycling | swimming | other`;
+- `type` — `walking | running | nordic_walking | stair_climbing | other`;
 - `dateFrom`, `dateTo` — диапазон дат (`YYYY-MM-DD`);
 - `sort`, `page`, `limit`.
 
@@ -208,7 +208,7 @@ GET /api/v1/activities?userId=1&type=running&dateFrom=2026-10-01&dateTo=2026-10-
 |---------------|---------|-------------------------------------------------------------|
 | `userId`      | int     | > 0, пользователь должен существовать                        |
 | `date`        | string  | формат `YYYY-MM-DD`                                          |
-| `type`        | enum    | `walking` / `running` / `cycling` / `swimming` / `other`     |
+| `type`        | enum    | `walking` / `running` / `nordic_walking` / `stair_climbing` / `other`     |
 | `steps`       | int     | 0 .. 1 000 000                                              |
 | `calories`    | number  | 0 .. 100 000                                                |
 | `durationMin` | int     | 0 .. 10 000                                                 |

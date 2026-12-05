@@ -89,3 +89,32 @@ th { background: #eef2f8; }
     padding: 4px 10px; border-radius: 4px; font-size: 13px;
 }
 .btn-danger:hover { background: #a93226; }
+
+/* --- Уведомления и действия на странице конфликта --- */
+.notice {
+    padding: 14px 18px; border-radius: 6px; margin: 0 0 18px;
+    border-left: 4px solid #d0d4da; background: #f3f4f6;
+}
+.notice-warning {
+    background: #fff8e6; border-left-color: #e0a800; color: #6b4e00;
+}
+.notice strong { display: block; margin-bottom: 6px; font-size: 16px; }
+.notice p { margin: 0; }
+
+.conflict-actions {
+    margin-top: 20px; display: flex; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+}
+/* Основная и второстепенные кнопки одинаковой формы —
+   тогда отступы между ними выглядят ровными */
+.btn-primary,
+.btn-secondary {
+    display: inline-flex; align-items: center; line-height: 1;
+    padding: 10px 16px; border-radius: 4px;
+    font-size: 14px; font-weight: 600; text-decoration: none;
+    border: 1px solid transparent;
+}
+.btn-primary { background: #2d6cdf; color: #fff; }
+.btn-primary:hover { background: #2559b8; }
+.btn-secondary { background: #fff; color: #2d6cdf; border-color: #c8d4ea; }
+.btn-secondary:hover { background: #eef3fc; border-color: #2d6cdf; }
