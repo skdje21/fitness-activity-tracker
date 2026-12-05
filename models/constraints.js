@@ -73,7 +73,7 @@ async function applyConstraints(sequelize) {
         }
     }
 
-    console.log(`Ограничения БД: применено ${applied.length}, не удалось ${failed.length}`);
+    console.log(`Ограничения БД:  ${applied.length}, не удалось ${failed.length}`);
     failed.forEach(([t, n, m]) => console.warn(`  [!] ${t}.${n}: ${m}`));
     return { applied, failed };
 }

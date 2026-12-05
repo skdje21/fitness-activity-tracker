@@ -2,8 +2,9 @@ const { RequestLog } = require('../models/requestLog');
 const { isTableMissing } = require('./logger');
 
 async function logGuard(req, res, next) {
+    const start = Date.now();
     try {
-        await RequestLog.create({
+        const logEntry = await RequestLog.create({
             method: req.method,
             url: req.originalUrl,
             statusCode: null,
@@ -11,6 +12,14 @@ async function logGuard(req, res, next) {
         });
 
         req.skipFinishDbLog = true;
+
+        res.on('finish', () => {
+            logEntry.update({
+                statusCode: res.statusCode,
+                durationMs: Date.now() - start,
+            }).catch(() => {});
+        });
+
         next();
     } catch (err) {
         if (isTableMissing(err)) {
