@@ -130,6 +130,9 @@ router.get('/edit/:id', requireAuth, async (req, res, next) => {
         const activity = await PzActivity.findByPk(id);
         if (!activity) return next();                   // не найдено — 404
 
+        const allIds = (await PzActivity.findAll({ attributes: ['id'], order: [['id', 'ASC']] })).map(r => r.id);
+        const rowNum = allIds.indexOf(id) + 1;
+
         // Если в адресе переданы значения — пользователь вернулся со страницы
         // конфликта и продолжает правку: подставляем введённое им ранее,
         // но версию берём актуальную, чтобы сохранение теперь прошло.
@@ -138,8 +141,9 @@ router.get('/edit/:id', requireAuth, async (req, res, next) => {
             (k in req.query ? String(req.query[k]).slice(0, 20) : fallback);
 
         res.render('edit', {
-            title: `Редактирование записи №${activity.id}`,
+            title: `Редактирование записи №${rowNum}`,
             id: activity.id,
+            rowNum,
             // скрытое поле формы: на момент открытия запись была в этой версии
             version: versionOf(activity),
             notice: isDraft
@@ -164,10 +168,12 @@ router.post('/edit/:id', requireAuth, logGuard, async (req, res, next) => {
         if (id === null) return next();                 // некорректный id — 404
 
         const version = (req.body.version || '').toString();
+        const allIds = (await PzActivity.findAll({ attributes: ['id'], order: [['id', 'ASC']] })).map(r => r.id);
+        const rowNum = allIds.indexOf(id) + 1;
         const { ok, errors, values, data } = validateActivityForm(req.body);
         if (!ok) {
             return res.status(400).render('edit', {
-                title: 'Редактирование записи', id, version, notice: null, errors, values,
+                title: 'Редактирование записи', id, rowNum, version, notice: null, errors, values,
             });
         }
 
@@ -248,7 +254,9 @@ router.get('/item/:id', async (req, res, next) => {
         if (!activity) {
             return next(); // передаём управление дальше — попадём в 404-middleware
         }
-        res.render('item', { title: `Активность №${activity.id}`, activity });
+        const allIds = (await PzActivity.findAll({ attributes: ['id'], order: [['id', 'ASC']] })).map(r => r.id);
+        const rowNum = allIds.indexOf(id) + 1;
+        res.render('item', { title: `Активность №${rowNum}`, activity });
     } catch (err) {
         next(err);
     }

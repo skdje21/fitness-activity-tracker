@@ -10,7 +10,7 @@
     <table>
         <thead>
             <tr>
-                <th>ID</th>
+                <th>№</th>
                 <th>Дата</th>
                 <th>Шаги</th>
                 <th>кКал</th>
@@ -19,9 +19,9 @@
             </tr>
         </thead>
         <tbody>
-            <% activities.forEach(function (activity) { %>
+            <% activities.forEach(function (activity, i) { %>
                 <tr>
-                    <td><%= activity.id %></td>
+                    <td><%= i + 1 %></td>
                     <td><%= activity.date %></td>
                     <td><%= activity.steps %></td>
                     <td><%= activity.calories %></td>
